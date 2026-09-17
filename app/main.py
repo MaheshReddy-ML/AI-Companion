@@ -15,6 +15,7 @@ from fastapi.staticfiles import StaticFiles
 from app.config import BASE_DIR, settings, validate_runtime_configuration, validate_runtime_security
 from app.database import check_database_connection, close_database
 from app.http_security import request_is_https
+from app.request_limits import RequestBodyLimitMiddleware
 from app.migrations import run_migrations
 from app.voice_manager import cleanup_audio_cache, get_manager
 from app.routers import account, admin, api_auth, api_chat, billing, companion, experiences, insights, pages, personal, play, posts, premium_experiences, product_operations, together, workspace_features
@@ -94,6 +95,7 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title=settings.app_name, lifespan=lifespan)
+app.add_middleware(RequestBodyLimitMiddleware)
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
@@ -126,6 +128,7 @@ async def secure_browser_defaults(request: Request, call_next):
     _set_default_header(response, "X-Permitted-Cross-Domain-Policies", "none")
     _set_default_header(response, "Referrer-Policy", "strict-origin-when-cross-origin")
     _set_default_header(response, "Permissions-Policy", "camera=(self), microphone=(self), geolocation=()")
+    _set_default_header(response, "Content-Security-Policy", "base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self' https://accounts.google.com")
     _set_default_header(response, "Content-Security-Policy-Report-Only", CONTENT_SECURITY_POLICY.replace("script-src 'self'", "script-src 'self' 'wasm-unsafe-eval'") if request.url.path == "/your-emora" else CONTENT_SECURITY_POLICY)
 
     if request.url.path.startswith(("/api/", "/auth/")):

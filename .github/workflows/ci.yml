@@ -38,7 +38,7 @@ jobs:
       - name: Install backend dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -r requirements.txt
+          python -m pip install -r requirements-base.txt
 
       - name: Compile Python
         run: python -m compileall app scripts tests
@@ -52,11 +52,16 @@ jobs:
             node --check "$file"
           done
 
-      - name: Enforce UI asset budgets
-        run: python scripts/check_ui_budgets.py
-
       - name: Check whitespace
         run: git diff --check
 
       - name: Run tests
         run: python -m pytest -q
+
+      - name: Verify voice and speech gesture behavior
+        run: |
+          node scripts/test-meet-voice.cjs
+          node scripts/test-speech-gestures.cjs
+
+      - name: Enforce UI asset budgets
+        run: python scripts/check_ui_budgets.py

@@ -7,7 +7,7 @@ from app.product_operations import ALLOWED_PRODUCT_EVENTS, FLAG_DEFINITIONS, san
 
 
 def test_product_operation_routes_and_public_surfaces_are_reachable():
-    paths = {(route.path, method) for route in app.routes for method in getattr(route, "methods", set())}
+    paths = {(path, method.upper()) for path, operations in app.openapi()["paths"].items() for method in operations}
     assert ("/api/product/bootstrap", "GET") in paths
     assert ("/api/product/onboarding", "PATCH") in paths
     assert ("/api/product/events", "POST") in paths

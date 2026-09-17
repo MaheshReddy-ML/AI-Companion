@@ -4,6 +4,7 @@ from __future__ import annotations
 import re
 import json
 import logging
+import unicodedata
 from typing import Any
 
 from app.companion_brain import extract_reply_and_brain
@@ -122,7 +123,10 @@ def _clean_reply(reply: str, *, has_prior_sentence: bool = False) -> str:
     for pattern, replacement in NON_COMPANION_CLAIMS:
         cleaned = pattern.sub(replacement, cleaned)
     match = GENERIC_INVITATION.search(cleaned)
-    if match and not cleaned[match.end():].strip():
+    tail = cleaned[match.end():].strip() if match else ""
+    # Decorative emoji after a stock question must not defeat tail cleanup.
+    decorative_tail = all(unicodedata.category(char)[0] in {"S", "M", "Z", "C", "P"} for char in tail)
+    if match and decorative_tail:
         prefix = cleaned[:match.start()].rstrip()
         if (prefix and prefix[-1] in ".!?") or (not prefix and has_prior_sentence):
             cleaned = prefix
@@ -155,7 +159,10 @@ async def get_companion_reply(
     """Generate one local Qwen reply without blocking FastAPI's event loop."""
     resolved_model = (model or settings.chat_mlx_model).strip() or settings.chat_mlx_model
     stream = current_meet_stream.get()
+    emitted_sentences: list[str] = []
     def generate_for_turn(**kwargs):
+        if stream is not None:
+            stream.emit_sync("status", phase="generating")
         if stream is None or kwargs.get("enable_thinking"):
             return local_mlx_chat.generate(**kwargs)
         sentences = PublicSentences()
@@ -171,17 +178,21 @@ async def get_companion_reply(
                     cleaned = _clean_reply(sentence, has_prior_sentence=emitted)
                     if cleaned:
                         stream.emit_sync("sentence", text=cleaned)
+                        emitted_sentences.append(cleaned)
                         emitted = True
             for sentence in sentences.feed("", final=True):
                 cleaned = _clean_reply(sentence, has_prior_sentence=emitted)
                 if cleaned:
                     stream.emit_sync("sentence", text=cleaned)
+                    emitted_sentences.append(cleaned)
                     emitted = True
         finally:
             close = getattr(iterator, "close", None)
             if close:
                 close()
         return "".join(parts)
+    if stream is not None:
+        await stream.emit("status", phase="queued")
     try:
         raw_content = await run_chat_generation(
             generate_for_turn,
@@ -202,7 +213,17 @@ async def get_companion_reply(
     reply, raw_brain = extract_reply_and_brain(raw_content)
     if not reply.strip():
         raise ValueError("The model returned no public reply. Please retry.")
-    return _clean_reply(reply), raw_brain, resolved_model
+    reply = _clean_reply(reply)
+    if stream is not None and emitted_sentences and not stream.cancelled.is_set():
+        # The conservative incremental parser may stop at markdown/code. Once
+        # the full public reply is validated, deliver its unspoken suffix once.
+        prefix = " ".join(" ".join(emitted_sentences).split())
+        public = " ".join(reply.split())
+        if public.startswith(prefix):
+            remainder = public[len(prefix):].strip()
+            if remainder:
+                await stream.emit("sentence", text=remainder)
+    return reply, raw_brain, resolved_model
 
 
 async def get_web_grounded_companion_reply(

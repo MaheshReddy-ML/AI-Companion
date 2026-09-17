@@ -197,7 +197,7 @@ def test_qwen_voice_runtime_serializes_concurrent_users(monkeypatch, tmp_path):
 
 @pytest.mark.parametrize("stream", [False, True])
 @pytest.mark.parametrize("text", ["😌", "```python\nprint('hello')\n```", "https://example.com", "<b></b>"])
-def test_unspeakable_text_returns_http_error_before_stream_or_queue(monkeypatch, stream, text):
+def test_unspeakable_text_returns_silent_success_before_stream_or_queue(monkeypatch, stream, text):
     async def unexpected(**kwargs):
         pytest.fail("Unspeakable text must not reserve capacity or generate audio")
     monkeypatch.setattr(voices, "reserve_tts_capacity", unexpected)
@@ -208,12 +208,38 @@ def test_unspeakable_text_returns_http_error_before_stream_or_queue(monkeypatch,
         return await voices.speak(payload, FakeRequest(), voice_user())
     with TestClient(app) as client:
         response = client.post('/speak', json={'text': text, 'stream': stream})
-    assert response.status_code == 422
-    assert response.json()['detail'] == 'No speakable text remains after TTS sanitization.'
-    assert response.headers['content-type'] == 'application/json'
+    assert response.status_code == 204
+    assert response.content == b''
+    assert response.headers['x-tts-skipped'] == 'no-speakable-text'
 
 
 def test_speech_preflight_preserves_words_alongside_emoji_and_markup():
     assert voices.manager.has_speakable_text('Thanks 😌')
     assert voices.manager.has_speakable_text('<emphasis>Hello</emphasis>')
     assert voices.manager.has_speakable_text('こんにちは')
+
+
+
+def test_tts_keeps_inline_terms_and_all_prose_around_code():
+    from app.voice_manager import sanitize_text_for_tts
+    text = "Emora uses `FastAPI`.\n```python\nprint('not spoken')\n```\nMongoDB stores the records. 😌"
+    assert sanitize_text_for_tts(text) == 'Emora uses FastAPI. MongoDB stores the records.'
+
+
+def test_model_failure_before_first_audio_is_http_503(monkeypatch):
+    async def reserve(**kwargs):
+        return []
+    async def fail(**kwargs):
+        raise RuntimeError('model unavailable')
+        yield b''
+    monkeypatch.setattr(voices, 'reserve_tts_capacity', reserve)
+    monkeypatch.setattr(voices, 'stream_pcm', fail)
+    app = FastAPI()
+    @app.post('/speak')
+    async def endpoint(payload: voices.SpeakRequest):
+        return await voices.speak(payload, FakeRequest(), voice_user())
+    with TestClient(app) as client:
+        response = client.post('/speak', json={'text':'Hello there.', 'stream':True})
+    assert response.status_code == 503
+    assert response.headers['retry-after'] == '2'
+    assert response.headers['content-type'] == 'application/json'

@@ -283,15 +283,13 @@ behavior outputs for casual, celebratory, explanatory, and goodbye scenarios.
 It does not claim tokenizer-level tokens/sec because that MLX-LM API does not
 provide those timings.
 
-See [the security and runtime audit](docs/SECURITY_AND_RUNTIME_AUDIT.md) for
-the dependency-install policy, shared-environment isolation finding, and the
-full model-selection protocol.
+Use an isolated virtual environment and the platform-specific requirements file for dependency installation.
 
 Qwen3-TTS through MLX-Audio is the primary local runtime on Apple Silicon. Kokoro remains an automatic fallback. See [VOICE_PIPELINE_README.md](VOICE_PIPELINE_README.md) for streaming behavior, voices, pronunciation controls, and benchmarks.
 
 ### Local Qwen chat (Apple Silicon)
 
-Chat runs locally through `Qwen/Qwen3-4B-MLX-4bit` on Apple Silicon and never needs an API key. The first request downloads the model into the Hugging Face cache (if needed) and loads it once; later requests reuse the in-memory model. After a server restart, MLX reloads from that local cache rather than downloading again. See [the model-selection record](docs/MODEL_SELECTION.md) for the measured 1.7B-to-4B decision.
+Chat runs locally through `Qwen/Qwen3-4B-MLX-4bit` on Apple Silicon and never needs an API key. The first request downloads the model into the Hugging Face cache (if needed) and loads it once; later requests reuse the in-memory model. After a server restart, MLX reloads from that local cache rather than downloading again.
 
 ### Optional local camera check-ins
 
@@ -444,7 +442,6 @@ For deployment, follow the complete [production guide](docs/PRODUCTION_DEPLOYMEN
 | Resource | What it covers |
 | --- | --- |
 | [Voice pipeline](VOICE_PIPELINE_README.md) | Qwen3-TTS/MLX setup, Kokoro fallback, streaming, pronunciation, and benchmarks. |
-| [VRM diagnostics](docs/VRM_RENDERING_DIAGNOSTICS.md) | Avatar rendering and camera troubleshooting. |
 | [Production deployment](docs/PRODUCTION_DEPLOYMENT.md) | Environment, security, MongoDB, operations, and deployment checklist. |
 | [Companion upgrade report](COMPANION_UPGRADE_IMPLEMENTED_2026-07-15.txt) | Selective memory, emotion engine, dynamic dashboard, and relationship work. |
 | [TTS upgrade report](TTS_UPGRADE_IMPLEMENTED_2026-07-15.txt) | Local streaming voice upgrade record. |

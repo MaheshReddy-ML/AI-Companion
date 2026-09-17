@@ -8,6 +8,8 @@ from time import monotonic
 from time import time
 from typing import Callable
 
+import jwt
+
 from fastapi import HTTPException, Request, status
 
 from app.config import settings
@@ -62,14 +64,20 @@ def _client_ip(request: Request) -> str:
     return client_ip(request)
 
 
-def _client_identity(request: Request) -> str:
+def _client_identity(request: Request, *, public_auth: bool = False) -> str:
     authorization = request.headers.get("authorization", "")
     scheme, _, token = authorization.partition(" ")
-    if scheme.lower() == "bearer" and token.strip():
+    if not public_auth and scheme.lower() == "bearer" and token.strip():
         # Separate authenticated accounts sharing one household, campus, or
         # office IP without retaining the bearer token itself in limiter keys.
-        digest = hashlib.sha256(token.strip().encode("utf-8")).hexdigest()[:24]
-        return f"session:{digest}"
+        try:
+            payload = jwt.decode(token.strip(), settings.secret_key, algorithms=[settings.jwt_algorithm], options={"require": ["sub", "exp"]})
+            subject = payload.get("sub")
+            if isinstance(subject, str) and subject:
+                digest = hashlib.sha256(subject.encode("utf-8")).hexdigest()[:24]
+                return f"account:{digest}"
+        except jwt.PyJWTError:
+            pass
     return f"ip:{_client_ip(request)}"
 
 
@@ -79,7 +87,7 @@ def rate_limit(limit: int, window_seconds: int, scope: str) -> Callable[[Request
             return
 
         now = monotonic()
-        key = f"{scope}:{_client_identity(request)}"
+        key = f"{scope}:{_client_identity(request, public_auth=scope.startswith('auth-'))}"
         redis_client = _get_redis_client()
         if redis_client is not None:
             now_epoch = time()

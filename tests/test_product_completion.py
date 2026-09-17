@@ -122,7 +122,7 @@ def test_every_interaction_mode_is_allowlisted_and_has_real_prompt_behavior():
 
 
 def test_experience_routes_and_existing_page_integrations_are_registered():
-    paths = {route.path for route in app.routes}
+    paths = set(app.openapi()["paths"])
     assert {
         "/api/experiences/moments", "/api/experiences/taught-memories", "/api/experiences/daily-drop",
         "/api/experiences/weekly-story", "/api/experiences/constellation", "/api/experiences/space",

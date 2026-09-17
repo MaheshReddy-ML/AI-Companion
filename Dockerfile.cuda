@@ -13,7 +13,7 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /opt/emora
-COPY requirements-base.txt requirements-cuda.txt ./
+COPY requirements-base.txt requirements-cuda.txt constraints-security.txt ./
 RUN python3 -m pip install --break-system-packages -r requirements-cuda.txt
 
 COPY . .

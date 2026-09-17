@@ -7,7 +7,7 @@ from app.routers.premium_experiences import SESSION_CHANNELS, SESSION_ENVIRONMEN
 
 
 def test_premium_experience_routes_are_registered():
-    paths = {(route.path, method) for route in app.routes for method in getattr(route, "methods", set())}
+    paths = {(path, method.upper()) for path, operations in app.openapi()["paths"].items() for method in operations}
     assert {
         ("/api/premium/sessions", "GET"),
         ("/api/premium/sessions", "POST"),

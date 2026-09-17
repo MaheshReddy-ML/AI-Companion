@@ -11,7 +11,7 @@ from app.routers.workspace_features import _schedule_due, _validate_restore
 
 
 def test_all_workspace_feature_routes_are_registered():
-    paths = {(route.path, method) for route in app.routes for method in getattr(route, "methods", set())}
+    paths = {(path, method.upper()) for path, operations in app.openapi()["paths"].items() for method in operations}
     expected = {
         ("/api/workspace/search", "GET"),
         ("/api/workspace/sessions", "GET"),

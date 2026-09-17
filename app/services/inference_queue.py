@@ -15,6 +15,7 @@ import threading
 from typing import Any, Callable
 
 from app.config import settings
+from app.services.capacity import acquire_capacity
 
 
 class InferenceQueue:
@@ -52,20 +53,10 @@ class InferenceQueue:
     async def submit(self, operation: Callable[[], Any], *, priority: bool = False, requester_id: str | None = None, requester_limit: int = 1) -> Any:
         if not self._accepting:
             raise RuntimeError("Companion generation is draining for a server restart. Please retry shortly.")
-        slots: list[threading.BoundedSemaphore] = []
-        user_slot = self._user_semaphore(requester_id, requester_limit)
-        for slot, message in (
-            (user_slot, "Too many companion requests are already active for this account. Please wait for one to finish."),
+        slots = await acquire_capacity((
+            (self._user_semaphore(requester_id, requester_limit), "Too many companion requests are already active for this account. Please wait for one to finish."),
             (self._pending, "Companion capacity is full. Please try again in a moment."),
-        ):
-            if slot is None:
-                continue
-            acquired = await asyncio.to_thread(slot.acquire, True, settings.chat_queue_wait_seconds)
-            if not acquired:
-                for held in reversed(slots):
-                    held.release()
-                raise RuntimeError(message)
-            slots.append(slot)
+        ), settings.chat_queue_wait_seconds)
         future: Future = Future()
         self._queue.put((0 if priority else 1, next(self._sequence), future, operation, slots))
         return await asyncio.wrap_future(future)

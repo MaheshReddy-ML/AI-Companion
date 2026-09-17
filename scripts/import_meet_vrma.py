@@ -21,10 +21,29 @@ SOURCES = {
     'idle-talking-7': 'talk_righthand.fbx', 'relaxed-3': 'idle_once_fidget.fbx',
     'think-2': 'idle_once_lookleftright.fbx', 'shake': 'emote_disagree_annoyedheadshake.fbx',
     'angry-2': 'emote_disagree_thoughtfulheadshake.fbx',
+    'idle-7': 'idleWS_all.fbx',
+    'happy': 'emote_clap01_all.fbx', 'happy-2': 'emote_clap02_all.fbx',
+    'happy-3': 'emote_clap03_all.fbx', 'sad': 'emote_disagree_drophead.fbx',
+    'relaxed-2': 'idle_once_shiftheelpivot.fbx',
+    'raise-hand': 'emote_raisehand03_all.fbx', 'raise-hand-2': 'emote_raisehand04_all.fbx',
+    'world-point-in': 'emote_point01_all.fbx', 'world-point-hold': 'emote_point01_all.fbx',
+    'world-point-out': 'emote_point01_all.fbx',
+    'world-idle-alt1': 'idle_LFF_all.fbx', 'world-idle-alt2': 'idle_RFF_all.fbx',
+    'point': 'emote_point01_all.fbx',
+    'happy-6': 'emote_clap03_all.fbx',
+    'angry': 'emote_disagree_annoyedheadshake.fbx',
+    'neutral-2': 'idle_once_slownod.fbx',
 }
+POSTURES = {'idle', 'idle-2', 'idle-3', 'idle-4', 'idle-7', 'world-idle-alt1', 'world-idle-alt2'}
+ARM_GESTURES = {'happy', 'happy-2', 'happy-3', 'happy-6', 'raise-hand', 'raise-hand-2', 'point', 'world-point-in', 'world-point-hold', 'world-point-out'}
 
 def fetch(url, path):
-    subprocess.run(['curl', '-fsSL', '--retry', '3', url, '-o', str(path)], check=True)
+    temporary = path.with_suffix(path.suffix + '.download')
+    try:
+        subprocess.run(['curl', '-fsSL', '--retry', '3', '--max-time', '60', url, '-o', str(temporary)], check=True)
+        temporary.replace(path)
+    finally:
+        temporary.unlink(missing_ok=True)
 
 if __name__ == '__main__':
     out = ROOT / 'overte'; out.mkdir(parents=True, exist_ok=True)
@@ -32,17 +51,22 @@ if __name__ == '__main__':
     fetch('https://www.apache.org/licenses/LICENSE-2.0.txt', out / 'LICENSE.txt')
     entries = {}
     for name, source in SOURCES.items():
-        path = out / f'{name}.vrma'; fetch(f'{BASE}/{name}.vrma', path)
+        remote = f'extra/{name}.vrma' if name in {'point', 'neutral-2'} else f'{name}.vrma'
+        path = out / f'{name}.vrma'; fetch(f'{BASE}/{remote}', path)
         data = path.read_bytes(); size = struct.unpack_from('<I', data, 12)[0]
         gltf = json.loads(data[20:20+size])
         bones = gltf['extensions']['VRMC_vrm_animation']['humanoid']['humanBones']
         mask = [b for b in bones if b in ('head', 'neck', 'spine', 'chest', 'upperChest')]
-        if name.startswith('idle-talking'):
+        if name.startswith('idle-talking') or name in ARM_GESTURES:
             mask = [b for b in bones if b in mask or any(x in b for x in ('Shoulder','UpperArm','LowerArm','Hand','Thumb','Index','Middle','Ring','Little'))]
+        if name in POSTURES:
+            mask = [b for b in bones if b not in ('leftEye', 'rightEye', 'jaw')]
         duration = max(gltf['accessors'][s['input']]['max'][0] for s in gltf['animations'][0]['samplers'])
         entries[f'overte-{name}'] = dict(url=f'/static/animations/meet/overte/{name}.vrma', bones=mask,
             duration=duration, bytes=len(data), sha256=hashlib.sha256(data).hexdigest(),
-            license='Apache-2.0', source=f'{BASE}/{name}.vrma', upstreamAnimation=source, revision=REVISION)
+            license='Apache-2.0', source=f'{BASE}/{remote}', upstreamAnimation=source, revision=REVISION)
+        if name in POSTURES:
+            entries[f'overte-{name}']['posture'] = 'relaxed'
     (out / 'manifest.json').write_text(json.dumps(entries, indent=2)+'\n')
     (out / 'README.md').write_text(f'''# Overte conversational animations
 
@@ -54,7 +78,7 @@ Copyright (c) 2022-2026, Overte e.V.
 
 Original source: https://github.com/overte-org/overte/tree/master/interface/resources/avatar/animations
 
-The upstream conversion notice describes retargeting, trimming and resampling. Emora does not modify these binaries. At playback it masks root, leg, expression and gaze tracks; quiet reactions use torso/head only. Speaking clips also use arms and fingers. This keeps the standing avatar grounded and preserves its facial animation. Other assets mentioned in the upstream notice are not included here.
+The upstream conversion notice describes retargeting, trimming and resampling. Emora does not modify these binaries. Gesture playback masks root, legs, expressions and gaze. The character-specific relaxed base layer uses humanoid rotations including hips and legs, while the stage owns root placement and the face retains its existing controller. Other assets mentioned in the upstream notice are not included here.
 
 Reproduce: `python3 scripts/import_meet_vrma.py && python3 scripts/build_meet_vrma.py`.
 ''')

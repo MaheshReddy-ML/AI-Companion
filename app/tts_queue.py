@@ -13,6 +13,7 @@ import threading
 from typing import AsyncIterator
 
 from app.config import settings
+from app.services.capacity import acquire_capacity
 from app.voice_manager import get_manager
 
 
@@ -35,21 +36,11 @@ def _user_semaphore(requester_id: str | None, limit: int) -> threading.BoundedSe
 async def _acquire_slot(*, requester_id: str | None, requester_limit: int, priority: bool) -> list[threading.BoundedSemaphore]:
     if not _accepting:
         raise RuntimeError("Voice generation is draining for a server restart. Please retry shortly.")
-    acquired_slots: list[threading.BoundedSemaphore] = []
-    requested = [_user_semaphore(requester_id, requester_limit)]
-    if not priority:
-        requested.append(_standard_pending)
-    requested.append(_pending)
-    for semaphore in (item for item in requested if item is not None):
-        acquired = await asyncio.to_thread(semaphore.acquire, True, settings.tts_queue_wait_seconds)
-        if not acquired:
-            for held in reversed(acquired_slots):
-                held.release()
-            if semaphore is requested[0] and requester_id:
-                raise RuntimeError("Too many speech requests are already active for this account. Please wait for one to finish.")
-            raise RuntimeError("Speech capacity is full. Please try again in a moment.")
-        acquired_slots.append(semaphore)
-    return acquired_slots
+    return await acquire_capacity((
+        (_user_semaphore(requester_id, requester_limit), "Too many speech requests are already active for this account. Please wait for one to finish."),
+        (None if priority else _standard_pending, "Speech capacity is full. Please try again in a moment."),
+        (_pending, "Speech capacity is full. Please try again in a moment."),
+    ), settings.tts_queue_wait_seconds)
 
 
 def _release_slots(slots: list[threading.BoundedSemaphore]) -> None:
@@ -73,10 +64,14 @@ async def generate_audio(**kwargs):
     priority = bool(kwargs.pop("priority", False))
     slots = await _acquire_slot(requester_id=requester_id, requester_limit=requester_limit, priority=priority)
     loop = asyncio.get_running_loop()
+    worker = loop.run_in_executor(_executor, partial(get_manager().generate_audio, **kwargs))
     try:
-        return await loop.run_in_executor(_executor, partial(get_manager().generate_audio, **kwargs))
+        return await asyncio.shield(worker)
     finally:
-        _release_slots(slots)
+        if worker.done():
+            _release_slots(slots)
+        else:
+            worker.add_done_callback(lambda _: _release_slots(slots))
 
 
 async def stream_pcm(**kwargs) -> AsyncIterator[bytes]:
@@ -98,6 +93,7 @@ async def stream_pcm(**kwargs) -> AsyncIterator[bytes]:
             future.result(timeout=5)
             return not cancelled.is_set()
         except Exception:
+            future.cancel()
             cancelled.set()
             return False
 

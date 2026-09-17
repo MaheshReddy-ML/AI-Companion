@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, Request
-from fastapi.responses import FileResponse, StreamingResponse, JSONResponse
+from fastapi.responses import FileResponse, StreamingResponse, JSONResponse, Response
 from pydantic import BaseModel
 from app.voice_manager import get_manager
 from app.rate_limit import rate_limit
@@ -61,7 +61,7 @@ async def speak(req: SpeakRequest, request: Request, current_user: dict = Depend
         text, voice_id=assignment["voice_id"], companion_id=companion_id,
         speech=req.speech, brain=req.brain,
     ):
-        raise HTTPException(status_code=422, detail="No speakable text remains after TTS sanitization.")
+        return Response(status_code=204, headers={"Cache-Control": "private, no-store", "X-TTS-Skipped": "no-speakable-text"})
     headers = {
         "Cache-Control": "private, no-store",
         "X-Voice-Companion": companion_id or "",
@@ -80,27 +80,35 @@ async def speak(req: SpeakRequest, request: Request, current_user: dict = Depend
         except RuntimeError as exc:
             raise HTTPException(status_code=503, detail=str(exc)) from exc
 
+        audio_stream = stream_pcm(
+            text=text, voice_id=assignment["voice_id"], companion_id=companion_id,
+            speech=req.speech, brain=req.brain,
+            requester_id=str(current_user["_id"]),
+            requester_limit=access_limits["ttsConcurrentRequests"],
+            priority=has_entitlement(current_user, "priority_generation"),
+            reserved_slots=reserved_slots,
+        )
+        try:
+            first_chunk = await anext(audio_stream)
+        except (RuntimeError, StopAsyncIteration) as exc:
+            await audio_stream.aclose()
+            raise HTTPException(
+                status_code=503, detail="Voice generation could not start. Please retry shortly.",
+                headers={"Retry-After": "2"},
+            ) from exc
+        except BaseException:
+            await audio_stream.aclose()
+            raise
+
         async def stream_response():
             try:
-                async for chunk in stream_pcm(
-                    text=text,
-                    voice_id=assignment["voice_id"],
-                    companion_id=companion_id,
-                    speech=req.speech,
-                    brain=req.brain,
-                    requester_id=str(current_user["_id"]),
-                    requester_limit=access_limits["ttsConcurrentRequests"],
-                    priority=has_entitlement(current_user, "priority_generation"),
-                    reserved_slots=reserved_slots,
-                ):
+                yield first_chunk
+                async for chunk in audio_stream:
                     if await request.is_disconnected():
                         break
                     yield chunk
-            except RuntimeError as exc:
-                # Once an HTTP stream has started a status code cannot change,
-                # so this is intentionally logged by the ASGI server and the
-                # browser handles an empty/error stream as an unavailable voice.
-                raise exc
+            finally:
+                await audio_stream.aclose()
         headers["X-TTS-Protocol"] = "pcm-s16le"
         return StreamingResponse(
             stream_response(),

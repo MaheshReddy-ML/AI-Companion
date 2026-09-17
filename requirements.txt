@@ -1,4 +1,5 @@
 # Emora default development environment: macOS on Apple Silicon.
+-c constraints-security.txt
 #
 # Install with:
 #   python -m pip install -r requirements.txt
@@ -39,4 +40,4 @@ mlx-vlm>=0.6.0
 mlx-audio>=0.3
 
 # Automated verification
-pytest>=8.2,<9.0
+pytest>=9.0.3,<10.0

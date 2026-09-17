@@ -223,8 +223,9 @@ def test_adaptive_context_uses_only_supplied_factual_sources():
 
 
 def test_authenticated_rate_limits_are_isolated_from_shared_ip_addresses():
-    first = SimpleNamespace(headers={"authorization": "Bearer account-one"}, client=SimpleNamespace(host="10.0.0.5"))
-    second = SimpleNamespace(headers={"authorization": "Bearer account-two"}, client=SimpleNamespace(host="10.0.0.5"))
+    from app.security import create_access_token
+    first = SimpleNamespace(headers={"authorization": f"Bearer {create_access_token('account-one')}"}, client=SimpleNamespace(host="10.0.0.5"))
+    second = SimpleNamespace(headers={"authorization": f"Bearer {create_access_token('account-two')}"}, client=SimpleNamespace(host="10.0.0.5"))
 
     assert _client_identity(first) != _client_identity(second)
     assert "account-one" not in _client_identity(first)
@@ -521,4 +522,4 @@ def test_arrival_check_in_accepts_the_browser_tiny_thing_contract():
 def test_attachment_signatures_are_checked_before_storage():
     assert _is_valid_payload("application/pdf", b"%PDF-1.7 sample")
     assert not _is_valid_payload("application/pdf", b"not a pdf")
-    assert _is_valid_payload("image/png", b"\x89PNG\r\n\x1a\ncontent")
+    assert not _is_valid_payload("image/png", b"\x89PNG\r\n\x1a\ncontent")

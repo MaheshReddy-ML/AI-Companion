@@ -30,11 +30,10 @@ def hash_password(password: str) -> str:
 
 
 def verify_password(password: str, hashed_password: str) -> bool:
-    if hashed_password.startswith(BCRYPT_SHA256_PREFIX):
-        hashed_value = hashed_password.removeprefix(BCRYPT_SHA256_PREFIX).encode("utf-8")
-        return bcrypt.checkpw(_password_digest(password), hashed_value)
-
     try:
+        if hashed_password.startswith(BCRYPT_SHA256_PREFIX):
+            hashed_value = hashed_password.removeprefix(BCRYPT_SHA256_PREFIX).encode("utf-8")
+            return bcrypt.checkpw(_password_digest(password), hashed_value)
         return bcrypt.checkpw(password.encode("utf-8"), hashed_password.encode("utf-8"))
     except ValueError:
         return False
@@ -48,7 +47,10 @@ def create_access_token(user_id: str, token_version: int = 0) -> str:
 
 def decode_access_token(token: str) -> dict:
     try:
-        return jwt.decode(token, settings.secret_key, algorithms=[settings.jwt_algorithm])
+        payload = jwt.decode(token, settings.secret_key, algorithms=[settings.jwt_algorithm], options={"require": ["sub", "exp"]})
+        if not isinstance(payload.get("sub"), str) or not payload["sub"] or type(payload.get("tv", 0)) is not int or payload.get("tv", 0) < 0:
+            raise jwt.InvalidTokenError("Invalid session claims")
+        return payload
     except jwt.PyJWTError as exc:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

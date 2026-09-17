@@ -4,6 +4,9 @@ import base64
 import binascii
 import re
 import socket
+from io import BytesIO
+import warnings
+from PIL import Image, UnidentifiedImageError
 from pathlib import Path
 from uuid import uuid4
 
@@ -30,13 +33,24 @@ DATA_URL_PATTERN = re.compile(r"^data:([^;,]+);base64,([A-Za-z0-9+/=\s]+)$", re.
 def _is_valid_payload(media_type: str, raw: bytes) -> bool:
     if media_type == "application/pdf":
         return raw.startswith(b"%PDF-")
-    if media_type == "image/png":
-        return raw.startswith(b"\x89PNG\r\n\x1a\n")
-    if media_type == "image/jpeg":
-        return raw.startswith(b"\xff\xd8\xff")
-    if media_type == "image/webp":
-        return raw.startswith(b"RIFF") and raw[8:12] == b"WEBP"
-    return media_type in {"text/plain", "text/markdown"}
+    if media_type.startswith("image/"):
+        formats = {"image/png": "PNG", "image/jpeg": "JPEG", "image/webp": "WEBP"}
+        try:
+            with warnings.catch_warnings():
+                warnings.simplefilter("error", Image.DecompressionBombWarning)
+                with Image.open(BytesIO(raw)) as image:
+                    if image.format != formats.get(media_type) or image.width * image.height > 25_000_000:
+                        return False
+                    image.verify()
+            return True
+        except (OSError, ValueError, UnidentifiedImageError, Image.DecompressionBombWarning, Image.DecompressionBombError):
+            return False
+    if media_type in {"text/plain", "text/markdown"}:
+        try:
+            return "\x00" not in raw.decode("utf-8")
+        except UnicodeDecodeError:
+            return False
+    return False
 
 
 def _scan_with_clamav(raw: bytes) -> None:
@@ -89,7 +103,11 @@ def create_attachment(*, user_id, name: str, media_type: str, data_url: str) -> 
         "conversation_id": None,
         "created_at": utc_now(),
     }
-    result = attachments_collection().insert_one(document)
+    try:
+        result = attachments_collection().insert_one(document)
+    except Exception:
+        path.unlink(missing_ok=True)
+        raise
     document["_id"] = result.inserted_id
     return serialize_attachment(document)
 

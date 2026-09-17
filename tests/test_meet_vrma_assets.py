@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1] / 'app/static/animations/meet'
 
 def test_vrma_library_has_valid_humanoid_rotation_tracks():
     manifest = json.loads((ROOT/'manifest.json').read_text())
-    assert len(manifest['clips']) == 33
+    assert len(manifest['clips']) == 88
     for name, clip in manifest['clips'].items():
         data = (ROOT/clip['url'].removeprefix('/static/animations/meet/')).read_bytes()
         assert hashlib.sha256(data).hexdigest() == clip['sha256']
@@ -22,13 +22,18 @@ def test_vrma_library_has_valid_humanoid_rotation_tracks():
         bones = extension['humanoid']['humanBones']
         assert all(b in bones for b in ['hips','head','leftHand','rightHand','leftFoot','rightFoot'])
         binary = data[28+size:]
-        assert not any(b in clip['bones'] for b in ['hips','leftEye','rightEye','leftFoot','rightFoot'])
+        assert not any(b in clip['bones'] for b in ['leftEye','rightEye'])
+        if clip.get('posture') == 'relaxed':
+            assert clip['license'] in {'Apache-2.0', 'MIT'}
+            assert all(b in clip['bones'] for b in ['hips','leftUpperLeg','rightUpperLeg','leftLowerLeg','rightLowerLeg'])
+        else:
+            assert not any(b in clip['bones'] for b in ['hips','leftFoot','rightFoot'])
         for channel in gltf['animations'][0]['channels']:
-            if name.startswith('overte-') and channel['target']['path'] != 'rotation':
+            if name.startswith(('overte-', 'rb-')) and channel['target']['path'] != 'rotation':
                 continue
             assert channel['target']['path'] == 'rotation'
             bone = gltf['nodes'][channel['target']['node']]['name']
-            if not name.startswith('overte-'):
+            if not name.startswith(('overte-', 'rb-')):
                 assert bone in clip['bones']
                 assert bone not in ['hips','leftEye','rightEye','leftFoot','rightFoot']
             sampler = gltf['animations'][0]['samplers'][channel['sampler']]

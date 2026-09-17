@@ -18,12 +18,13 @@ import {
 } from "./common.js";
 
 import { createMeetVAD } from "./meet-vad.js?v=20260905";
+import { consumedAudioSeconds } from "./emora-speech-gestures.js?v=20260916";
 
 const ENTRY_PARAMS = new URLSearchParams(window.location.search);
 const ENTRY_SESSION_ID = ENTRY_PARAMS.get("session");
 
 const ASSET_VERSION = "20260511-anime-vroid";
-const AVATAR_STAGE_MODULE = "./emora-avatar-stage.js?v=20260911-motion2";
+const AVATAR_STAGE_MODULE = "./emora-avatar-stage.js?v=20260916-library";
 
 function versionAsset(url) {
   return `${url}?v=${ASSET_VERSION}`;
@@ -299,7 +300,9 @@ function updateAudioDrivenLipSync(tokens) {
   }
   const average = sum / Math.max(1, Math.min(96, state.audioSamples.length) - 4);
   const level = Math.min(1, Math.pow(average / 110, 1.25));
-  const tokenIndex = Math.floor((state.audioContext?.currentTime || 0) * 4.8) % tokens.length;
+  const played = consumedAudioSeconds(state.speechAudioRanges, state.audioContext?.currentTime || 0);
+  state.avatarStage?.setSpeechProgress?.(played * 1000, state.speechAudioDurationMs || 0);
+  const tokenIndex = Math.min(tokens.length - 1, Math.floor(played * 3));
   const token = tokens[tokenIndex] || "emora";
 
   state.avatarStage?.setAudioLevel?.(level);
@@ -370,7 +373,11 @@ async function startSpeechDetector() {
         if (!valid()) return;
         vadSpeech = true;
         userSpeechUntil = performance.now() + 300;
-        if (state.speaking || state.thinking || state.speechLoading) interruptTurn();
+        // A voice detector cannot distinguish speaker echo from the user.
+        // During playback, recognition confirms a non-echo utterance first.
+        const playbackMayEcho = state.speaking || performance.now() < (state.echoGuardUntil || 0);
+        if (!playbackMayEcho && (state.thinking || state.speechLoading)) interruptTurn();
+        if (playbackMayEcho) return;
         state.listening = true;
         updateSignals();
       },
@@ -490,7 +497,7 @@ function monitorMicLevel() {
   if (state.voiceSessionActive && level > threshold) {
     userSpeechUntil = performance.now() + 250;
     state.bargeInSince ||= performance.now();
-    if (busy && performance.now() - state.bargeInSince > 180) {
+    if (busy && !state.speaking && performance.now() >= (state.echoGuardUntil || 0) && performance.now() - state.bargeInSince > 180) {
       interruptTurn();
       state.listening = true;
       setStatus("Interrupted — listening to you.", "info");
@@ -613,7 +620,7 @@ async function initializeAvatarStage() {
     // Keep the optional WebGL/VRM dependency out of the critical chat path. If
     // Three.js, WebGL, or a model fails, typed conversation remains usable.
     const { createEmoraAvatarStage } = await import(AVATAR_STAGE_MODULE);
-    state.avatarStage = createEmoraAvatarStage(elements.characterCrop, { vrma: true });
+    state.avatarStage = createEmoraAvatarStage(elements.characterCrop, { vrma: true, characterPosture: true, greetingAction: "acknowledge" });
     await state.avatarStage.setCharacter(currentCharacter());
     updateSignals();
   } catch (error) {
@@ -627,7 +634,9 @@ async function initializeAvatarStage() {
   }
 }
 
-function renderMessages() {
+function renderMessages({ follow = false } = {}) {
+  const previousScroll = elements.transcript.scrollTop;
+  const nearBottom = elements.transcript.scrollHeight - elements.transcript.clientHeight - previousScroll < 80;
   if (!state.messages.length) {
     elements.transcript.innerHTML = `
       <section class="emora-empty-conversation">
@@ -642,6 +651,10 @@ function renderMessages() {
         <article class="emora-message ${message.role} ${index === state.messages.length - 1 ? "latest" : ""}">
           <span>${escapeHtml(message.role === "assistant" ? currentCharacter().name : displayNameForUser(state.user))}</span>
           <p>${escapeHtml(message.content)}</p>
+          ${message.role === "assistant" && !message.pending ? `<div class="emora-reply-actions" role="group" aria-label="Reply actions">
+            <button type="button" data-copy-reply="${index}" aria-label="Copy reply">Copy</button>
+            ${state.voiceReplies ? `<button type="button" data-replay-reply="${index}" aria-label="Listen to this reply again">Listen again</button>` : ""}
+          </div>` : ""}
           ${message.role === "assistant" && message.webSearch?.sources?.length ? `
             <details class="emora-web-sources">
               <summary>⌕ Web sources · ${message.webSearch.sources.length}</summary>
@@ -651,7 +664,7 @@ function renderMessages() {
     .join("");
 
   window.requestAnimationFrame(() => {
-    elements.transcript.scrollTop = elements.transcript.scrollHeight;
+    elements.transcript.scrollTop = follow || nearBottom ? elements.transcript.scrollHeight : previousScroll;
   });
 }
 
@@ -790,6 +803,15 @@ async function requestMic() {
   }
 }
 
+function isPlaybackEcho(text) {
+  const normalize = value => String(value || "").toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
+  const heard = normalize(text);
+  const spoken = normalize(state.activeSpeechText);
+  if (!heard || !spoken || /^(?:stop|wait|pause|hold on)\b/.test(heard)) return false;
+  if (!state.speaking && performance.now() > (state.echoGuardUntil || 0)) return false;
+  return (` ${spoken} `).includes(` ${heard} `);
+}
+
 function createRecognition() {
   if (!SpeechRecognition) {
     return null;
@@ -811,6 +833,7 @@ function createRecognition() {
     }
     // Recognition remains active during playback, retaining the first syllables.
     // Require local mic evidence during output to reduce synthesized-voice echo.
+    if (isPlaybackEcho([...finals, ...interim].join(" "))) return;
     if (state.speaking || state.thinking || state.speechLoading) {
       if (performance.now() > userSpeechUntil) return;
       interruptTurn();
@@ -958,12 +981,17 @@ async function speakReply(text, brain = null) {
   const voiceStartedAt = performance.now();
   const streamGeneration = state.streamGeneration;
   let voiceTimeout;
+  let receivedAudio = false;
+  const armVoiceTimeout = controller => {
+    window.clearTimeout(voiceTimeout);
+    voiceTimeout = window.setTimeout(() => controller.abort(), 90000);
+  };
 
   try {
     const abortController = new AbortController();
     state.speechAbortController = abortController;
-    voiceTimeout = window.setTimeout(() => abortController.abort(), 90000);
-    const response = await fetch("/api/voices/speak", {
+    armVoiceTimeout(abortController);
+    const fetchVoice = () => fetch("/api/voices/speak", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -973,10 +1001,34 @@ async function speakReply(text, brain = null) {
       signal: abortController.signal,
     });
 
+    let response = await fetchVoice();
+    // A single retry is safe only before any PCM has been accepted or played.
+    if (response.status === 503 && streamGeneration === state.streamGeneration) {
+      await response.body?.cancel();
+      setStatus("Voice is busy. Retrying shortly…", "info");
+      await new Promise((resolve, reject) => {
+        const onAbort = () => { window.clearTimeout(timer); reject(new DOMException("Aborted", "AbortError")); };
+        const timer = window.setTimeout(() => { abortController.signal.removeEventListener("abort", onAbort); resolve(); }, 2000);
+        if (abortController.signal.aborted) onAbort();
+        else abortController.signal.addEventListener("abort", onAbort, {once:true});
+      });
+      if (streamGeneration !== state.streamGeneration) return;
+      response = await fetchVoice();
+    }
     if (streamGeneration !== state.streamGeneration) return;
+    if (response.status === 204) {
+      // Emoji/formatting-only segments are valid silent chunks. Keep draining
+      // the sentence queue; they are not model or audio-device failures.
+      state.speechLoading = false;
+      state.speechAbortController = null;
+      setStatus("Response ready.", "success");
+      updateSignals();
+      return;
+    }
     if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(errorText || "Voice generation failed.");
+      const error = new Error("Voice request failed.");
+      error.status = response.status;
+      throw error;
     }
 
     console.debug("Companion voice assignment", {
@@ -1001,10 +1053,14 @@ async function speakReply(text, brain = null) {
     const reader = response.body.getReader();
     let remainder = new Uint8Array(0);
     let nextStartAt = state.audioContext.currentTime + 0.04;
-    let receivedAudio = false;
+    let audioStreamEnded = false;
 
     state.speechLoading = false;
     state.speaking = true;
+    state.speechAudioRanges = [];
+    state.speechAudioDurationMs = 0;
+    state.activeSpeechText = text;
+    state.echoGuardUntil = 0;
     state.avatarStage?.setSpeaking(true, text);
     // Speaking establishes lip/beat timing first; the validated Brain plan is
     // then applied last so text heuristics cannot override its emotion/gaze.
@@ -1017,6 +1073,7 @@ async function speakReply(text, brain = null) {
     while (true) {
       const { value, done } = await reader.read();
       if (done || streamGeneration !== state.streamGeneration) break;
+      armVoiceTimeout(abortController);
       const combined = new Uint8Array(remainder.length + value.length);
       combined.set(remainder);
       combined.set(value, remainder.length);
@@ -1034,10 +1091,14 @@ async function speakReply(text, brain = null) {
       const source = state.audioContext.createBufferSource();
       source.buffer = audioBuffer;
       source.connect(ensureAudioAnalyser() || state.audioContext.destination);
-      source.onended = () => state.streamSources.delete(source);
+      source.onended = () => {
+        state.streamSources.delete(source);
+        if (streamGeneration === state.streamGeneration && audioStreamEnded && !state.streamSources.size) finishPlayback?.();
+      };
       state.streamSources.add(source);
       nextStartAt = Math.max(nextStartAt, state.audioContext.currentTime + 0.012);
       source.start(nextStartAt);
+      state.speechAudioRanges.push({ start: nextStartAt, end: nextStartAt + audioBuffer.duration });
       nextStartAt += audioBuffer.duration;
       if (!receivedAudio) {
         updateDebugTelemetry({ firstAudioMs: Math.round(performance.now() - voiceStartedAt) });
@@ -1047,30 +1108,40 @@ async function speakReply(text, brain = null) {
 
     if (streamGeneration !== state.streamGeneration) return;
     if (!receivedAudio) throw new Error("The voice stream was empty.");
-    const finishInMs = Math.max(0, (nextStartAt - state.audioContext.currentTime) * 1000 + 35);
+    state.speechAudioDurationMs = state.speechAudioRanges.reduce((total, range) => total + range.end - range.start, 0) * 1000;
+    window.clearTimeout(voiceTimeout);
+    // Wall-clock timers can finish early when the AudioContext is suspended.
+    // Only the final scheduled buffer's ended event completes this segment.
     await new Promise(resolve => {
-    finishPlayback = resolve;
-    state.streamPlaybackTimer = window.setTimeout(() => {
-      if (streamGeneration !== state.streamGeneration) return;
-      state.streamSources.clear();
-      state.speechAbortController = null;
-      state.speaking = false;
-      state.avatarStage?.setSpeaking(false);
-      stopLipSync();
-      updateSignals();
-      setStatus("Companion finished speaking.", "success");
-      state.awaitingReply = false;
-      resumeContinuousListening();
-      finishPlayback = null;
-      resolve();
-    }, finishInMs);
+      finishPlayback = resolve;
+      audioStreamEnded = true;
+      if (!state.streamSources.size) resolve();
     });
+    if (streamGeneration !== state.streamGeneration) return;
+    finishPlayback = null;
+    state.speechAbortController = null;
+    state.speaking = false;
+    state.echoGuardUntil = performance.now() + 900;
+    state.avatarStage?.setSpeaking(false, "", { finishGesture: true });
+    stopLipSync();
+    updateSignals();
+    setStatus("Companion finished speaking.", "success");
+    state.awaitingReply = false;
+    resumeContinuousListening();
   } catch (error) {
     if (streamGeneration !== state.streamGeneration) return;
     cancelSpeechPlayback();
     updateSignals();
     console.warn("Meet Emora voice playback failed.", error);
-    setStatus("Voice is unavailable. Your reply is in the transcript; you can keep talking or type.", "warning");
+    const reason = error.status === 429 ? "Voice request limit reached. Wait a moment before trying again."
+      : error.status === 401 ? "Your session expired. Sign in again to use voice."
+      : error.status === 403 ? "Voice access or the speech length limit blocked this request."
+      : error.status === 503 ? "Voice generation is still busy or could not start. Please try again shortly."
+      : error.name === "AbortError" ? "Voice generation stopped responding for 90 seconds. Please try again."
+      : state.audioContext?.state !== "running" && state.audioContext ? "Tap Start talking to enable audio playback."
+      : receivedAudio ? "The audio connection stopped before this segment finished. The full reply is in the transcript."
+      : "The voice stream could not be played. Try again; the reply remains in the transcript.";
+    setStatus(reason, "warning");
     state.awaitingReply = false;
     resumeContinuousListening();
   } finally {
@@ -1144,7 +1215,7 @@ async function sendMessage(messageOverride = "") {
   interruptTurn();
   const generation = turnGeneration;
   const controller = new AbortController();
-  const timeout = window.setTimeout(() => controller.abort(), 90000);
+  let timeout = window.setTimeout(() => controller.abort(), 90000);
   const current = () => generation === turnGeneration;
   const character = currentCharacter();
   const clientTurnId = `turn-${crypto.randomUUID()}`;
@@ -1162,6 +1233,20 @@ async function sendMessage(messageOverride = "") {
   let speechQueue = Promise.resolve();
   const onStreamEvent = item => {
     if (!current() || controller.signal.aborted) return;
+    // Live heartbeats mean a shared model is still serving the request. Keep a
+    // bounded five-minute total wait, but do not expire a healthy queued turn.
+    window.clearTimeout(timeout);
+    const remaining = 300000 - (performance.now() - chatStartedAt);
+    timeout = window.setTimeout(() => controller.abort(), Math.max(1, Math.min(90000, remaining)));
+    if (item.event === "status") {
+      const waiting = item.phase === "queued";
+      state.messages[replyIndex] = {role:"assistant", pending:true, content: waiting
+        ? `${character.name} will reply shortly. Your message is waiting its turn.`
+        : `${character.name} is preparing your reply…`};
+      setStatus(waiting ? "Waiting for a response. You can stop at any time." : "Preparing your reply…", "info");
+      renderMessages();
+      return;
+    }
     if (item.event === "turn" && item.conversationId) {
       state.conversationId = item.conversationId;
       localStorage.setItem(getConversationStorageKey(), state.conversationId);
@@ -1178,7 +1263,7 @@ async function sendMessage(messageOverride = "") {
     });
   };
   state.messages.push({ role: "assistant", pending: true, content: `${character.name} is thinking...` });
-  renderMessages();
+  renderMessages({follow:true});
   updateSignals();
 
   try {
@@ -1246,8 +1331,16 @@ async function sendMessage(messageOverride = "") {
     if (!streamedSentences) {
       void speakReply(response?.speechText || reply.replace(/https?:\/\/\S+/gi, "").trim(), brain);
     } else {
-      // Full reply is authoritative for history. Already queued sentences are
-      // never repeated; final Brain metadata can refine the live facial layer.
+      // Final text may include a trailing phrase absent from incremental events.
+      // Queue only a verified suffix; never replay the already queued prefix.
+      const queued = streamedText.replace(/\s+/g, " ").trim();
+      const complete = reply.replace(/\s+/g, " ").trim();
+      if (complete.startsWith(queued)) {
+        const remainder = complete.slice(queued.length).trim();
+        if (remainder) speechQueue = speechQueue.then(async () => {
+          if (current() && !controller.signal.aborted) await speakReply(remainder, brain);
+        });
+      }
       state.avatarStage?.setBrainBehavior?.(brain || {});
     }
     if (response?.warning) {
@@ -1348,6 +1441,23 @@ function bindEvents() {
     if (button) {
       switchCharacter(button.dataset.emoraCharacter);
     }
+  });
+
+  elements.transcript.addEventListener("click", async event => {
+    const replay = event.target.closest("[data-replay-reply]");
+    const copy = event.target.closest("[data-copy-reply]");
+    if (!replay && !copy) return;
+    const message = state.messages[Number((replay || copy).dataset[replay ? "replayReply" : "copyReply"])];
+    if (!message || message.pending || message.role !== "assistant") return;
+    if (copy) {
+      try { await navigator.clipboard.writeText(message.content); setStatus("Reply copied.", "success"); }
+      catch (_) { setStatus("Copy isn’t available here. Select the reply text to copy it.", "warning"); }
+      return;
+    }
+    if (!guardEntitlement("voice")) return;
+    interruptTurn();
+    primeVoicePlayback();
+    await speakReply(message.content);
   });
 
   elements.cameraButton.addEventListener("click", requestCamera);

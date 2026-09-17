@@ -1,5 +1,6 @@
 import * as THREE from "three";
-import { createVRMAGestureController } from "./emora-vrma-controller.js?v=20260911-motion2";
+import { speechGestureCues, speechCueTime } from "./emora-speech-gestures.js?v=20260916";
+import { createVRMAGestureController } from "./emora-vrma-controller.js?v=20260916-library";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { VRMLoaderPlugin, VRMHumanBoneName, VRMUtils } from "@pixiv/three-vrm";
@@ -491,6 +492,7 @@ function fitModelToStage(vrm, targetHeight = 1.72) {
 }
 
 export function createEmoraAvatarStage(container, options = {}) {
+  const characterPostureEnabled = Boolean(options.characterPosture);
   const prefersReducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   const framing = { ...CAMERA_FRAMING, ...(options.camera || {}) };
   const loaderElement = container.querySelector("[data-emora-avatar-loader]");
@@ -506,7 +508,7 @@ export function createEmoraAvatarStage(container, options = {}) {
   let currentVrm = null;
   let vrma = null;
   let destroyed = false;
-  const vrmaReady = options.vrma ? createVRMAGestureController({ reducedMotion: prefersReducedMotion })
+  const vrmaReady = options.vrma ? createVRMAGestureController({ reducedMotion: prefersReducedMotion, characterPosture: options.characterPosture === true })
     .then(controller => {
       if (destroyed) { controller.dispose(); return; }
       vrma = controller;
@@ -593,6 +595,8 @@ export function createEmoraAvatarStage(container, options = {}) {
     recentActions: [],
     behaviorTimers: [],
     behaviorGeneration: 0,
+    speechCues: [],
+    speechCueIndex: 0,
     actionPriority: 0,
     nextIdleActionAt: 4.2,
     introAlpha: 0,
@@ -699,7 +703,7 @@ export function createEmoraAvatarStage(container, options = {}) {
 
     camera.aspect = aspect;
     const target = desiredCameraPlacement(aspect);
-    if (!currentVrm) {
+    if (!currentVrm || options.characterPosture === true) {
       camera.position.set(target.x, target.y, target.z);
       camera.fov = target.fov;
       camera.lookAt(target.lookX, target.lookY, target.lookZ);
@@ -797,7 +801,7 @@ export function createEmoraAvatarStage(container, options = {}) {
 
   function updateCamera(delta, elapsed) {
     const target = desiredCameraPlacement();
-    const hit = currentImpact(elapsed);
+    const hit = options.characterPosture === true ? { x: 0, y: 0, fov: 0 } : currentImpact(elapsed);
     camera.position.set(
       springs.cameraX.update(target.x, delta) + hit.x,
       springs.cameraY.update(target.y, delta) + hit.y,
@@ -1049,7 +1053,8 @@ export function createEmoraAvatarStage(container, options = {}) {
       }
     }
 
-    vrma?.play(mode, { intensity: Math.min(1, 0.45 + strength * 0.55), force: options.force, duration });
+    const played = vrma?.play(mode, { intensity: Math.min(1, 0.45 + strength * 0.55), force: options.force, duration });
+    if (characterPostureEnabled && played === false) return false;
     motion.actionMode = mode;
     motion.actionStartedAt = now;
     motion.actionDuration = duration;
@@ -1087,7 +1092,8 @@ export function createEmoraAvatarStage(container, options = {}) {
 
   function gestureAction(gesture) {
     const actions = {
-      greeting: "wave", goodbye: "wave", celebration: "cheer", happiness: "sparkle",
+      firm: "firm", applause: "applause", laugh: "laugh", stretch: "stretch", tired: "tired", relax: "relax", raise_hand: "raise_hand",
+      greeting: "wave", goodbye: "goodbye", celebration: "cheer", happiness: "sparkle",
       concern: "heart", thinking: "shy", explanation: "explain", open_palm: "open_palm",
       pointing: "point", emphasis: "emphasize", thumbs_up: "acknowledge",
       thumbs_down: "disagree", acknowledgment: "acknowledge", listening: "acknowledge",
@@ -1611,6 +1617,10 @@ export function createEmoraAvatarStage(container, options = {}) {
 
     for (const [name, offsets] of Object.entries(RELAXED_FINGERS)) setRigTarget(name, ...offsets);
     Object.keys(bones).forEach((name) => applyRigTarget(name, delta));
+    if (options.characterPosture === true && vrma?.diagnostics().posture) {
+      modelRoot.position.set(0, 0, 0);
+      modelRoot.rotation.set(0, 0, 0);
+    }
   }
 
   function animate() {
@@ -1657,6 +1667,8 @@ export function createEmoraAvatarStage(container, options = {}) {
       const loadId = ++activeLoadId;
       container.dataset.character = character.id;
       setLoaderState("Loading avatar", true);
+      if (options.characterPosture === true) await vrmaReady;
+      if (destroyed || loadId !== activeLoadId) return;
 
       await new Promise((resolve, reject) => {
         loader.load(
@@ -1683,6 +1695,8 @@ export function createEmoraAvatarStage(container, options = {}) {
             modelRoot.add(vrm.scene);
             setMouth("rest");
             applyNeutralPose();
+            vrma?.update(0, motion);
+
             currentVrm.update(0);
             renderer.render(scene, camera);
             void vrmaReady.then(() => { if (currentVrm === vrm && !destroyed && options.greetingAction !== false) vrma?.play("wave", { intensity: 0.8 }); });
@@ -1705,9 +1719,15 @@ export function createEmoraAvatarStage(container, options = {}) {
         );
       });
     },
-    setSpeaking(isSpeaking, spokenText = "") {
+    setSpeaking(isSpeaking, spokenText = "", { finishGesture = false } = {}) {
       motion.speaking = Boolean(isSpeaking);
+      motion.speechCues = motion.speaking ? speechGestureCues(spokenText) : [];
+      motion.speechCueIndex = 0;
       if (motion.speaking) {
+        if (options.characterPosture && vrma?.prepareSpeech()) {
+          motion.actionDuration = 0;
+          motion.actionCooldownUntil = 0;
+        }
         motion.engagementTarget = 0.82;
         const text = String(spokenText || "");
         const profile = analyzeSpeechMotion(text);
@@ -1725,7 +1745,7 @@ export function createEmoraAvatarStage(container, options = {}) {
         motion.cueNod = profile.gestureMode === "firm" ? 0 : 0.25;
         motion.cueShake = profile.gestureMode === "firm" ? 0.7 : 0;
         const lowerText = text.toLowerCase();
-        const canGesture = clock.elapsedTime - motion.lastOpeningGestureAt > 5;
+        const canGesture = !options.characterPosture && clock.elapsedTime - motion.lastOpeningGestureAt > 5;
         if (canGesture) {
         motion.lastOpeningGestureAt = clock.elapsedTime;
         if (profile.gestureMode === "bright") {
@@ -1746,7 +1766,7 @@ export function createEmoraAvatarStage(container, options = {}) {
       }
       if (!motion.speaking) {
         cancelBehaviorTimeline();
-        vrma?.stop();
+        if (!finishGesture) vrma?.stop();
         motion.actionDuration = Math.min(motion.actionDuration, Math.max(0, clock.elapsedTime - motion.actionStartedAt) + 0.12);
         motion.engagementTarget = motion.listening ? 0.76 : motion.thinking ? 0.58 : 0.42;
         setMouth("rest");
@@ -1760,6 +1780,7 @@ export function createEmoraAvatarStage(container, options = {}) {
       if (!motion.speaking) {
         return;
       }
+      if (options.characterPosture) return;
 
       const cue = cueMotionFromText(fragment);
       motion.lastCueAt = clock.elapsedTime;
@@ -1872,7 +1893,22 @@ export function createEmoraAvatarStage(container, options = {}) {
       }
     },
     playBehaviorTimeline(entries = []) {
+      if (options.characterPosture) return;
       scheduleBehaviorTimeline(entries);
+    },
+    setSpeechProgress(milliseconds = 0, durationMs = 0) {
+      if (!motion.speaking || prefersReducedMotion || !options.characterPosture) return;
+      let cue;
+      while (motion.speechCueIndex < motion.speechCues.length && speechCueTime(motion.speechCues[motion.speechCueIndex], durationMs) <= milliseconds) {
+        cue = motion.speechCues[motion.speechCueIndex++];
+      }
+      if (cue && milliseconds - speechCueTime(cue, durationMs) < 1500) {
+        const action = gestureAction(cue.gesture);
+        if (action && !triggerAction(action, cue.intensity, cue.durationMs / 1000, { force: cue.gesture === "concern", minGap: 1 })) {
+          // A short hand-off fade must not silently discard the spoken cue.
+          motion.speechCueIndex -= 1;
+        }
+      }
     },
     reactToUser(entries = []) {
       if (prefersReducedMotion || !Array.isArray(entries) || motion.speaking) return false;

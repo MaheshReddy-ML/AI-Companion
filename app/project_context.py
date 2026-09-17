@@ -35,10 +35,19 @@ def authoritative_project_reply(message: str) -> str | None:
 
     text = " ".join(message.casefold().strip(" .?!").split())
     text = re.sub(r"^(?:so[, ]+)?(?:i (?:wanna|want to|would like to) know[, ]+)?", "", text)
-    target = r"(?:this (?:website|site|app|project)|emora|yuna|you|this)"
+    text = re.sub(r"^(?:(?:can|could|would) you (?:please )?(?:tell me|explain) |please )", "", text)
+    text = re.sub(r"[, ]+please$", "", text)
+    text = re.sub(r"^who['’]s\b", "who is", text)
+    target = r"(?:(?:this|the) (?:website|site|app|project)|emora|yuna|you|this)"
+    people = r"(?:people|persons?|developers?|creators?|builders?|designers?|development team|team(?: members)?)"
+    relation = r"(?:of|for|behind|who (?:built|created|developed|made)|responsible for)"
     team_question = re.fullmatch(
         rf"(?:who (?:built|created|developed|designed|made) {target}|"
-        rf"who (?:is|are) (?:the )?(?:developers?|creators?|development team|team) (?:of|for|behind) {target})",
+        rf"who (?:is|are) (?:the )?{people} {relation} {target}|"
+        rf"who (?:is|are) behind {target}|"
+        rf"(?:tell me about|name|list|identify) (?:the )?{people} {relation} {target}|"
+        rf"(?:what are|tell me) the names of (?:the )?{people} {relation} {target}|"
+        rf"{target}(?:'s|’s) (?:development team|developers|creators|team members))",
         text,
     )
     leadership_question = re.fullmatch(

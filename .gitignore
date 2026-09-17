@@ -68,3 +68,26 @@ node_modules/
 .npm/
 .parcel-cache/
 coverage/
+
+# Local academic deliverables and verification reports are not published.
+*.pdf
+*.ppt
+*.pptx
+*.keynote
+*.tex
+*.bib
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.synctex.gz
+/figures/
+/tmp/
+/uploads/
+/*BENCHMARK*.json
+/FINAL_REVIEW_NOTES.txt
+/todo.txt
+/docs/*
+!/docs/COMPONENT_CONTRACT.md
+!/docs/PRODUCTION_DEPLOYMENT.md

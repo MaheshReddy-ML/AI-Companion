@@ -67,6 +67,16 @@ def test_contextual_questions_and_code_are_preserved():
     'so, I wanna know who built this website ?',
     'Who created this website?', 'Who developed Emora?',
     'Who are the developers behind this app?', 'Who made you?',
+    'who are the people behind this website ?',
+    'Who is behind Emora?', "Who's behind this website?",
+    'Could you tell me who are the people behind this website?',
+    'Tell me about the team behind Emora.',
+    'Who are the people who built this website?',
+    'What are the names of the team members behind this app?',
+    'Name the people responsible for this website.',
+    'Who created the website, please?',
+    "Emora’s development team",
+
 ])
 def test_project_team_answers_use_supplied_names(message):
     from app.project_context import authoritative_project_reply
@@ -92,6 +102,8 @@ def test_lead_question_uses_confirmed_roles(message):
     'Who built Wikipedia?', 'Who is the lead developer for Linux?',
     'How was this website built?', 'Who built this website and how does memory work?',
     'I built this website.',
+    'Who are the people behind Wikipedia?',
+    'Tell me about the team behind Linux.',
 ])
 def test_project_identity_does_not_hijack_other_requests(message):
     from app.project_context import authoritative_project_reply

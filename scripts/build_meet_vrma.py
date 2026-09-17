@@ -114,5 +114,9 @@ if __name__=='__main__':
     if imported.exists():
         manifest['clips'].update(json.loads(imported.read_text()))
         manifest['provenance'] = 'See PROVENANCE.md and overte/README.md for original and Apache-2.0 assets.'
+    rocketbox = OUT/'rocketbox/manifest.json'
+    if rocketbox.exists():
+        manifest['clips'].update(json.loads(rocketbox.read_text()))
+        manifest['provenance'] = 'See PROVENANCE.md, overte/README.md and rocketbox/README.md for source licenses.'
     (OUT/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
     print(f"Manifest contains {len(manifest['clips'])} VRMA clips, {sum(c['bytes'] for c in manifest['clips'].values()):,} bytes")

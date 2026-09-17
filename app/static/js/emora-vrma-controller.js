@@ -1,40 +1,49 @@
+import { createArmClearance } from "./emora-arm-retarget.js?v=20260916-library";
 import * as THREE from "three";
+import { MOTION_ROLES, characterMotionProfile, motionFamily, selectMotion } from "./emora-motion-catalog.js?v=20260916-library";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 const ALIASES = {
-  greeting: "wave", goodbye: "wave", waving: "wave", explanation: "explain",
-  pointing: "point", emphasize: "point", emphasis: "point", shrugging: "shrug",
+  greeting: "wave", goodbye: "goodbye", waving: "wave", explanation: "explain",
+  pointing: "point", emphasize: "open_palm", emphasis: "open_palm", shrugging: "shrug",
   shy: "think", thinking: "think", nodding: "nod", agreeing: "nod", agreement: "nod",
   disagreeing: "disagree", thumbs_down: "disagree", thumbs_up: "nod",
-  surprise: "surprise", cheer: "excited", celebration: "excited", excitement: "excited",
+  surprise: "look_around", cheer: "excited", celebration: "excited", excitement: "excited",
   sparkle: "excited", happiness: "excited", listening: "listen", waiting: "listen",
-  idleShift: "listen", acknowledgment: "acknowledge", heart: "open_palm", concern: "open_palm",
+  idleShift: "listen", acknowledgment: "acknowledge", heart: "concern",
 };
 const ALLOWED_BONE = /^(?:head|neck|spine|chest|upperChest|(?:left|right)(?:Shoulder|UpperArm|LowerArm|Hand|(?:Thumb|Index|Middle|Ring|Little)(?:Metacarpal|Proximal|Intermediate|Distal)))$/;
+const POSTURE_BONE = /^(?:hips|(?:left|right)(?:UpperLeg|LowerLeg|Foot|Toes))$/;
 const ease = x => { const v = THREE.MathUtils.clamp(x, 0, 1); return v * v * (3 - 2 * v); };
 
 // Rotation-only upper-body layer. The base rig owns posture; this layer samples
 // retargeted VRMA tracks afterwards. No expression, gaze, scale or root tracks
 // can claim ownership, even if a future imported file includes those channels.
-export async function createVRMAGestureController({ reducedMotion = false } = {}) {
+export async function createVRMAGestureController({ reducedMotion = false, characterPosture = false } = {}) {
   const { VRMAnimationLoaderPlugin, createVRMAnimationHumanoidTracks } = await import("@pixiv/three-vrm-animation");
   const loader = new GLTFLoader();
   loader.register(parser => new VRMAnimationLoaderPlugin(parser));
-  const response = await fetch("/static/animations/meet/manifest.json?v=20260911-motion2");
+  const response = await fetch("/static/animations/meet/manifest.json?v=20260916-library");
   if (!response.ok) throw new Error("Gesture manifest is unavailable.");
   const manifest = await response.json();
   const animations = new Map();
   const failures = [];
-  await Promise.all(Object.entries(manifest.clips).map(async ([name, entry]) => {
+  const pending = Object.entries(manifest.clips)[Symbol.iterator]();
+  // Bound simultaneous downloads/decodes on mobile devices.
+  await Promise.all(Array.from({ length: 4 }, async () => {
+    for (const [name, entry] of pending) {
     try {
       if (!entry.url.startsWith("/static/animations/meet/")) throw new Error("Untrusted gesture path.");
       const gltf = await loader.loadAsync(`${entry.url}?v=${entry.sha256}`);
       const animation = gltf.userData.vrmAnimations?.[0];
       if (!animation || !Number.isFinite(animation.duration) || animation.duration <= 0) throw new Error("Invalid VRMA duration.");
-      animations.set(name, { animation, mask: new Set(entry.bones.filter(bone => ALLOWED_BONE.test(bone))) });
+      const posture = entry.posture === "relaxed";
+      animations.set(name, { animation, posture, mask: new Set(entry.bones.filter(bone => ALLOWED_BONE.test(bone) || (posture && POSTURE_BONE.test(bone)))) });
     } catch (error) { failures.push(name); console.warn(`Gesture ${name} unavailable; procedural fallback remains active.`, error); }
+    }
   }));
   let clips = new Map();
+  let armClearance = null;
   let active = null;
   let transition = null;
   let elapsed = 0;
@@ -44,16 +53,16 @@ export async function createVRMAGestureController({ reducedMotion = false } = {}
   let nextAmbient = 12;
   let ambientIndex = 0;
   let contextName = "idle";
+  let postureName = null;
+  let characterProfile = characterMotionProfile();
+  let sourceFamily = "rocketbox";
+  let postureStarted = 0;
+  let postureTransition = null;
+  const postureShown = new Map();
   const variations = new Map();
-  const families = {
-    nod: ["nod", "overte-nod", "overte-nod-3", "overte-nod-4"],
-    acknowledge: ["acknowledge", "overte-nod-2", "overte-nod-5"],
-    explain: ["explain", "overte-idle-talking", "overte-idle-talking-4", "overte-idle-talking-6", "overte-idle-talking-7", "overte-idle-talking-5"],
-    disagree: ["disagree", "overte-angry-2", "overte-shake"],
-    think: ["think", "overte-think", "overte-neutral", "overte-think-2"],
-  };
   const basePose = new Map();
   const target = new THREE.Quaternion();
+  const loopStart = new THREE.Quaternion();
   function restoreBase() {
     for (const [node, rotation] of basePose) node.quaternion.copy(rotation);
     basePose.clear();
@@ -61,39 +70,53 @@ export async function createVRMAGestureController({ reducedMotion = false } = {}
   const api = {
     attach(vrm) {
       restoreBase(); active = null; transition = null; clips.clear();
+      postureName = null; postureTransition = null; postureShown.clear();
       if (disposed || !vrm) return;
-      for (const [name, { animation, mask }] of animations) {
+      const id = String(vrm.userData?.emoraCharacterId || "").toLowerCase();
+      characterProfile = characterMotionProfile(id);
+      armClearance = characterPosture ? createArmClearance(vrm, id) : null;
+      sourceFamily = "rocketbox";
+      for (const [name, { animation, mask, posture }] of animations) {
         const rotations = createVRMAnimationHumanoidTracks(animation, vrm.humanoid, vrm.meta.metaVersion).rotation;
         const tracks = [];
         for (const [bone, track] of rotations) {
           const node = vrm.humanoid.getNormalizedBoneNode(bone);
           if (node && mask.has(bone)) tracks.push({ bone, node, interpolant: track.createInterpolant(), base: new THREE.Quaternion() });
         }
-        if (tracks.length) clips.set(name, { duration: animation.duration, tracks });
+        if (tracks.length) clips.set(name, { duration: animation.duration, tracks, posture });
       }
       lastStart = -Infinity; lastName = ""; variations.clear(); nextAmbient = elapsed + 12;
     },
-    play(intent, { intensity = 0.7, force = false, duration, ambient = false } = {}) {
+    play(intent, { intensity = 0.7, force = false, duration, ambient = false, exactClip = false } = {}) {
       if (disposed || reducedMotion) return false;
-      const family = ALIASES[intent] || intent;
-      const choices = families[family]?.filter(name => clips.has(name));
+      const family = exactClip ? intent : ALIASES[intent] || intent;
       const index = variations.get(family) || 0;
-      const name = choices?.length ? choices[index % choices.length] : family;
+      const name = exactClip ? intent : selectMotion(family, clips, index, characterProfile.index);
       const clip = clips.get(name);
       if (!clip || (!force && (elapsed - lastStart < 1.1 || (lastName === name && elapsed - lastStart < 4.5)))) return false;
       // Avoid replacing a pose mid-gesture. Interruption explicitly uses stop().
       if (active && !force && !active.ambient) return false;
-      if (active) {
+      if (basePose.size) {
         transition = { started: elapsed, poses: new Map([...basePose.keys()].map(node => [node, { shown: node.quaternion.clone(), base: new THREE.Quaternion() }])) };
       }
-      const rate = duration ? THREE.MathUtils.clamp(clip.duration / duration, 0.85, 1.15) : 1;
+      sourceFamily = motionFamily(name);
+      const rate = 1;
       // Long motion-library takes are sampled at a natural speed, never rushed
       // into a short speech cue. Fade the excerpt back into the resting pose.
-      const playDuration = Math.min(clip.duration / rate, duration ? Math.max(1.4, duration) : 6);
-      active = { name, clip, rate, duration: playDuration, ambient, started: elapsed, weight: THREE.MathUtils.clamp(intensity, 0.2, 1), stopAt: null, stopWeight: 1 };
+      const role = MOTION_ROLES[family] ? family : Object.keys(MOTION_ROLES).find(key => MOTION_ROLES[key].includes(name));
+      const completeGesture = ["wave", "goodbye", "point", "excited", "applause", "shrug", "nod", "acknowledge", "disagree", "concern", "laugh", "stretch", "tired", "think"].includes(role);
+      const playDuration = Math.min(clip.duration, completeGesture ? 10 : duration ? Math.max(2.4, duration) : 6);
+      active = { name, role, clip, rate, duration: playDuration, ambient, started: elapsed, weight: THREE.MathUtils.clamp(intensity, 0.2, 1), stopAt: null, stopWeight: 1 };
       lastStart = elapsed; lastName = name;
       variations.set(family, index + 1);
       nextAmbient = elapsed + playDuration + 7;
+      return true;
+    },
+    playClip(name, options = {}) { return api.play(name, { ...options, exactClip: true }); },
+    prepareSpeech() {
+      if (!active || !(active.ambient || ['listen', 'acknowledge', 'nod'].includes(active.role))) return false;
+      api.stop(0.06);
+      lastStart = -Infinity; lastName = '';
       return true;
     },
     stop(fadeSeconds = 0.14) {
@@ -105,30 +128,66 @@ export async function createVRMAGestureController({ reducedMotion = false } = {}
     update(delta, context = {}) {
       elapsed += delta;
       const nextContext = context.speaking ? "speaking" : context.listening ? "listening" : context.thinking ? "thinking" : "idle";
+      if (characterPosture) {
+        const name = characterProfile[sourceFamily];
+        const posture = clips.get(name) || clips.get("overte-idle");
+        if (posture) {
+          if (postureName !== name) {
+            postureTransition = new Map([...postureShown].map(([node, q]) => [node, q.clone()]));
+            postureName = name; postureStarted = elapsed;
+          }
+          const age = reducedMotion ? 0 : elapsed - postureStarted;
+          const sample = (age + characterProfile.phase) % posture.duration;
+          const blend = ease(age / 0.55);
+          for (const track of posture.tracks) {
+            track.base.copy(track.node.quaternion);
+            basePose.set(track.node, track.base);
+            target.fromArray(track.interpolant.evaluate(sample)).normalize();
+            // Imported takes are not necessarily authored as seamless loops.
+            const seam = Math.min(0.4, posture.duration * 0.1);
+            if (sample > posture.duration - seam) {
+              loopStart.fromArray(track.interpolant.evaluate(0)).normalize();
+              target.slerp(loopStart, ease((sample - posture.duration + seam) / seam));
+            }
+            const previous = postureTransition?.get(track.node);
+            if (previous && blend < 1) target.slerp(previous, 1 - blend);
+            track.node.quaternion.copy(target);
+            if (!postureShown.has(track.node)) postureShown.set(track.node, new THREE.Quaternion());
+            postureShown.get(track.node).copy(target);
+          }
+          if (blend >= 1) postureTransition = null;
+
+        }
+      }
       if (nextContext !== contextName) {
         if (active?.ambient) api.stop(0.25);
         contextName = nextContext;
         nextAmbient = elapsed + (contextName === "thinking" ? 1.5 : 8);
       }
-      if (!active && !reducedMotion && elapsed >= nextAmbient) {
-        const choices = contextName === "speaking" ? ["overte-idle-talking", "overte-idle-talking-6", "overte-idle-talking-7", "overte-idle-talking-5", "overte-idle-talking-4"]
-          : contextName === "listening" ? ["overte-nod-2", "overte-neutral"]
-          : contextName === "thinking" ? ["overte-think", "overte-neutral", "overte-think-2"]
-          : ["overte-idle", "overte-idle-2", "overte-idle-3", "overte-idle-4", "overte-neutral", "overte-relaxed-3"];
-        api.play(choices[ambientIndex++ % choices.length], { intensity: contextName === "speaking" ? 0.65 : 0.32, ambient: true });
+      if (!active && !reducedMotion && elapsed >= nextAmbient && !(characterPosture && context.speaking)) {
+        const choices = contextName === "speaking" ? ["explain"]
+          : contextName === "listening" ? ["listen"]
+          : contextName === "thinking" ? ["think"]
+          : ["look_around", "relax", "self_touch"];
+        api.play(choices[ambientIndex++ % choices.length], { intensity: 0.45, ambient: true });
         nextAmbient = elapsed + 16;
       }
-      if (!active || disposed) return;
+      if (!active || disposed) { if (!disposed) armClearance?.update(); return; }
       const age = elapsed - active.started;
       const remaining = active.duration - age;
       const fade = active.stopAt === null ? 1 : 1 - ease((elapsed - active.stopAt) / active.fade);
       const weight = ease(age / 0.36) * ease(remaining / 0.42) * fade * active.weight;
-      if (remaining <= 0 || fade <= 0) { active = null; transition = null; return; }
+      if (remaining <= 0 || fade <= 0) { active = null; transition = null; armClearance?.update(); return; }
       for (const track of active.clip.tracks) {
-        track.base.copy(track.node.quaternion);
-        basePose.set(track.node, track.base);
+        if (!ALLOWED_BONE.test(track.bone)) continue;
+        if (!basePose.has(track.node)) {
+          track.base.copy(track.node.quaternion);
+          basePose.set(track.node, track.base);
+        }
         target.fromArray(track.interpolant.evaluate(Math.min(age * active.rate, active.clip.duration))).normalize();
-        track.node.quaternion.slerp(target, weight);
+        // Preserve imported finger/arm relationships at the gesture peak.
+        // Lower intensity must not turn a pointing hand into a half-closed fist.
+        track.node.quaternion.slerp(target, weight / active.weight);
       }
       if (transition) {
         const blend = ease((elapsed - transition.started) / 0.20);
@@ -138,9 +197,10 @@ export async function createVRMAGestureController({ reducedMotion = false } = {}
         }
         if (blend >= 1) transition = null;
       }
+      armClearance?.update();
     },
     hasActiveGesture() { return Boolean(active); },
-    diagnostics() { return { format: "VRMA 1.0", loaded: clips.size, available: [...clips.keys()], failed: [...failures], active: active?.name || null, duration: active?.duration || 0, ambient: Boolean(active?.ambient), reducedMotion }; },
+    diagnostics() { return { format: "VRMA 1.0", armClearance: armClearance?.diagnostics() || null, family: sourceFamily, character: characterProfile.index, catalog: Object.keys(manifest.clips).length, loaded: clips.size, available: [...clips.keys()], failed: [...failures], posture: postureName, active: active?.name || null, duration: active?.duration || 0, ambient: Boolean(active?.ambient), reducedMotion }; },
     dispose() { restoreBase(); disposed = true; active = null; transition = null; clips.clear(); animations.clear(); },
   };
   return api;

@@ -71,7 +71,7 @@ class VoiceMeta:
 def sanitize_text_for_tts(text: str) -> str:
     cleaned = html.unescape(str(text or ""))
     cleaned = CODE_BLOCK_PATTERN.sub(" ", cleaned)
-    cleaned = INLINE_CODE_PATTERN.sub(" ", cleaned)
+    cleaned = INLINE_CODE_PATTERN.sub(lambda match: match.group(0)[1:-1], cleaned)
     cleaned = MARKDOWN_LINK_PATTERN.sub(r"\1", cleaned)
     cleaned = URL_PATTERN.sub(" ", cleaned)
     cleaned = HTML_TAG_PATTERN.sub(" ", cleaned)
@@ -675,6 +675,8 @@ class VoiceManager:
         except Exception as exc:
             raise RuntimeError("Qwen3 audio conversion requires numpy.") from exc
         with self._qwen_generation_lock:
+            if cancel_event.is_set():
+                return
             model = self._qwen_model()
             speaker = self._validated_qwen_speaker(model, speech_profile["qwen_speaker"])
             runtime_kind = self._active_qwen_backend_kind

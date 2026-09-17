@@ -71,7 +71,7 @@ def test_service_uses_stream_without_bypassing_final_reply_cleaning(monkeypatch)
             result=await companion_chat.get_companion_reply('Why are leaves green?')
             items=[]
             while not stream.events.empty(): items.append(stream.events.get_nowait())
-            assert [item['text'] for item in items] == ['Leaves contain chlorophyll.','It absorbs light.']
+            assert [item['text'] for item in items if item['event'] == 'sentence'] == ['Leaves contain chlorophyll.','It absorbs light.']
             assert 'secret' not in result[0]
         finally: current_meet_stream.reset(token)
     asyncio.run(scenario())
@@ -114,9 +114,34 @@ def test_generic_appended_question_is_not_spoken_or_persisted(monkeypatch):
             reply, _, _ = await companion_chat.get_companion_reply("You're cute.")
             items = []
             while not stream.events.empty():
-                items.append(stream.events.get_nowait()['text'])
+                item = stream.events.get_nowait()
+                if item['event'] == 'sentence': items.append(item['text'])
             assert items == ['I’ll take the compliment.']
             assert reply == 'I’ll take the compliment.'
+        finally:
+            current_meet_stream.reset(token)
+    asyncio.run(scenario())
+
+
+def test_validated_reply_delivers_prose_after_incremental_markup_block(monkeypatch):
+    class Provider:
+        def stream(self, **kwargs):
+            yield 'Here is the explanation. '
+            yield 'Use `FastAPI` for routing. '
+            yield 'MongoDB stores the records.'
+    monkeypatch.setattr(companion_chat, 'local_mlx_chat', Provider())
+    monkeypatch.setattr(companion_chat, 'should_enable_thinking', lambda _: False)
+    async def scenario():
+        stream = MeetStream()
+        token = current_meet_stream.set(stream)
+        try:
+            reply, _, _ = await companion_chat.get_companion_reply('Explain the architecture.')
+            items = []
+            while not stream.events.empty():
+                item = stream.events.get_nowait()
+                if item['event'] == 'sentence': items.append(item['text'])
+            assert items == ['Here is the explanation.', 'Use `FastAPI` for routing. MongoDB stores the records.']
+            assert ' '.join(items) == reply
         finally:
             current_meet_stream.reset(token)
     asyncio.run(scenario())

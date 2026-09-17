@@ -33,11 +33,15 @@ def client_ip(request: Request) -> str:
     if request_from_trusted_proxy(request):
         forwarded_for = request.headers.get("x-forwarded-for", "")
         if forwarded_for:
-            candidate = forwarded_for.split(",", 1)[0].strip()
-            try:
-                return str(ip_address(candidate))
-            except ValueError:
-                pass
+            # Proxies append their peer. Walk from the trusted end, stopping
+            # at the first untrusted hop; the leftmost value is client supplied.
+            for candidate in reversed(forwarded_for.split(",")):
+                try:
+                    address = ip_address(candidate.strip())
+                except ValueError:
+                    break
+                if not any(address in network for network in _trusted_networks(settings.trusted_proxy_cidrs)):
+                    return str(address)
     return request.client.host if request.client else "unknown"
 
 
