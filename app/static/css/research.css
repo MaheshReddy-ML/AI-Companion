@@ -1,0 +1,56 @@
+/* Research owns its layout; it does not depend on the editorial-workspace marker. */
+html body.emora-atelier[data-product-page=research]{background:var(--at-bg)!important;color:var(--at-ink)}
+html body.emora-atelier[data-product-page=research] .research-shell{padding:28px clamp(20px,4vw,64px) 90px;min-width:0}
+html body.emora-atelier[data-product-page=research] .research-shell *{box-sizing:border-box}
+html body.emora-atelier[data-product-page=research] .research-hero{grid-template-columns:minmax(0,1.3fr) minmax(240px,.8fr);gap:36px;padding:12px 0 32px}
+html body.emora-atelier[data-product-page=research] .research-hero>div>p:not(.eyebrow){color:var(--at-muted);line-height:1.8;max-width:560px}
+html body.emora-atelier[data-product-page=research] .research-shell em{color:var(--at-accent)}
+html body.emora-atelier[data-product-page=research] .research-principles{border-radius:8px;padding:22px;background:var(--at-paper)}
+html body.emora-atelier[data-product-page=research] .research-principles p{margin:0;color:var(--at-ink)}
+html body.emora-atelier[data-product-page=research] .research-principles .edition-label{color:var(--at-muted)}
+html body.emora-atelier[data-product-page=research] .research-desk-nav{width:100%;max-width:560px;margin:0 0 28px;top:12px;padding:5px;border:1px solid var(--at-line);border-radius:10px;background:var(--at-paper);backdrop-filter:none;box-shadow:var(--at-shadow)}
+html body.emora-atelier[data-product-page=research] .research-desk-nav button{background:transparent!important;color:var(--at-muted)!important;border-radius:6px;font:500 11px/1.4 Sora,sans-serif;min-height:42px}
+html body.emora-atelier[data-product-page=research] .research-desk-nav button[aria-pressed=true]{background:var(--at-soft)!important;color:var(--at-accent)!important}
+html body.emora-atelier[data-product-page=research] .research-studio{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,4vw,50px);padding:clamp(24px,3vw,40px);margin:0 0 32px;background:var(--at-paper);border:1px solid var(--at-line);border-top:3px solid var(--at-accent);border-radius:10px;box-shadow:none}
+html body.emora-atelier[data-product-page=research] .research-studio h2{font-size:clamp(32px,3.3vw,46px);line-height:1.12;margin:14px 0 20px}
+html body.emora-atelier[data-product-page=research] .research-studio>div>p:last-child{font-size:13px;line-height:1.85;color:var(--at-muted);margin:0}
+html body.emora-atelier[data-product-page=research] .research-studio form{display:grid;gap:14px;min-width:0;align-content:start}
+html body.emora-atelier[data-product-page=research] .research-studio form>label{font-size:13px;font-weight:500;color:var(--at-ink)}
+html body.emora-atelier[data-product-page=research] .research-studio textarea{display:block;width:100%;min-height:152px;padding:15px;font:13px/1.7 Sora,sans-serif;resize:vertical;border:1px solid var(--at-line);background:var(--at-bg)!important;color:var(--at-ink)}
+html body.emora-atelier[data-product-page=research] .research-studio fieldset{display:grid;gap:12px;min-width:0;margin:4px 0;padding:16px;border:1px solid var(--at-line);border-radius:6px;background:var(--at-bg)}
+html body.emora-atelier[data-product-page=research] .research-studio legend{padding:0 6px;color:var(--at-muted);font-size:11px}
+html body.emora-atelier[data-product-page=research] .research-studio fieldset label{display:flex;align-items:flex-start;gap:10px;min-height:24px;color:var(--at-ink);font-size:12px;line-height:1.7;cursor:pointer}
+html body.emora-atelier[data-product-page=research] .research-studio input[type=checkbox]{appearance:auto;width:17px;height:17px;min-width:17px;margin:2px 0 0;accent-color:var(--at-accent)}
+html body.emora-atelier[data-product-page=research] .research-shell .btn{white-space:normal;max-width:100%;text-align:center;line-height:1.5}
+html body.emora-atelier[data-product-page=research] #research-studio-status:empty{display:none}
+html body.emora-atelier[data-product-page=research] .research-grid{grid-template-columns:repeat(2,minmax(0,1fr));margin:32px 0;border:0;gap:14px}
+html body.emora-atelier[data-product-page=research] .research-grid>article{padding:24px;border-radius:8px}
+html body.emora-atelier[data-product-page=research] .research-grid article>span{color:var(--at-accent)}
+html body.emora-atelier[data-product-page=research] .research-grid h3{color:var(--at-ink);font:500 17px/1.4 Sora,sans-serif;margin:14px 0 12px}
+html body.emora-atelier[data-product-page=research] .research-grid p{color:var(--at-muted);font-size:12px;line-height:1.85}
+html body.emora-atelier[data-product-page=research] :is(.research-shelf,.research-synthesis){max-width:none;margin:32px 0;padding:clamp(22px,3vw,36px);border:1px solid var(--at-line);border-radius:10px;background:var(--at-paper);box-shadow:none}
+html body.emora-atelier[data-product-page=research] :is(.research-shelf,.research-synthesis) h2{color:var(--at-ink);font-size:clamp(30px,3vw,40px);line-height:1.2;margin:10px 0 16px}
+html body.emora-atelier[data-product-page=research] :is(.research-shelf header p:not(.eyebrow),.research-synthesis>p:not(.eyebrow)){color:var(--at-muted);font-size:13px;line-height:1.8}
+html body.emora-atelier[data-product-page=research] .research-shelf>header{flex-wrap:wrap;gap:18px}
+html body.emora-atelier[data-product-page=research] .research-shelf>header>div{flex:1;min-width:min(100%,240px)}
+html body.emora-atelier[data-product-page=research] .research-shelf-list>article{grid-template-columns:minmax(0,1fr) auto auto;padding:20px;border:1px solid var(--at-line);border-radius:6px;background:var(--at-bg);gap:14px}
+html body.emora-atelier[data-product-page=research] .research-shelf-list :is(h3,strong){color:var(--at-ink)}
+html body.emora-atelier[data-product-page=research] .research-shelf-list :is(p,small){color:var(--at-muted);line-height:1.8}
+html body.emora-atelier[data-product-page=research] .research-shelf-list article span{color:var(--at-accent)}
+html body.emora-atelier[data-product-page=research] .research-shelf-list article>div{overflow-wrap:anywhere}
+html body.emora-atelier[data-product-page=research] .research-shelf-list article h3{font-size:15px;line-height:1.5;margin:8px 0}
+html body.emora-atelier[data-product-page=research] .research-shelf-list article>button{min-height:40px;padding:9px 13px;border:1px solid var(--at-line);border-radius:5px;background:var(--at-paper);color:var(--at-ink);font-size:11px}
+html body.emora-atelier[data-product-page=research] .research-shelf-list article>button:hover{background:var(--at-soft);border-color:var(--at-accent);color:var(--at-accent)}
+html body.emora-atelier[data-product-page=research] .research-shelf-empty{padding:30px 20px;border:1px dashed var(--at-line);background:var(--at-bg);color:var(--at-muted);border-radius:6px}
+html body.emora-atelier[data-product-page=research] .research-shelf-empty a{display:inline-block;color:var(--at-accent);text-decoration:underline;text-underline-offset:4px;margin-top:8px}
+html body.emora-atelier[data-product-page=research] .research-note{max-width:none;margin:36px 0 0;padding:24px 28px;border-left:3px solid var(--at-accent);background:var(--at-soft)}
+html body.emora-atelier[data-product-page=research] .research-note>span{color:var(--at-accent)}
+html body.emora-atelier[data-product-page=research] .research-note p{color:var(--at-ink);font-size:clamp(23px,2.5vw,30px);line-height:1.4}
+@media(max-width:1100px){html body.emora-atelier[data-product-page=research] .research-studio{grid-template-columns:1fr}}
+@media(max-width:800px){html body.emora-atelier[data-product-page=research] .research-hero{grid-template-columns:1fr;gap:24px}html body.emora-atelier[data-product-page=research] .research-shell{padding:18px 20px 110px}}
+@media(max-width:520px){html body.emora-atelier[data-product-page=research] .research-grid{grid-template-columns:1fr}html body.emora-atelier[data-product-page=research] .research-shelf-list>article{grid-template-columns:1fr 1fr}html body.emora-atelier[data-product-page=research] .research-shelf-list article>div{grid-column:1/-1}html body.emora-atelier[data-product-page=research] .research-shelf-list article>button:last-child{grid-column:auto}html body.emora-atelier[data-product-page=research] .research-desk-nav button{font-size:10px}html body.emora-atelier[data-product-page=research] .research-studio{padding:22px 18px}html body.emora-atelier[data-product-page=research] .research-shell .btn{width:100%}}
+html body.emora-atelier[data-product-page=research] .research-grid>article{min-height:0}
+html body.emora-atelier[data-product-page=research] .research-grid article p:last-child{margin-bottom:0}
+html body.emora-atelier[data-product-page=research] .research-shelf-list article h3{font-family:Sora,sans-serif;font-weight:500;letter-spacing:-.015em}
+html body.emora-atelier[data-product-page=research] .research-shell .btn-primary::after{display:none}
+html.light body.emora-atelier[data-product-page=research] .research-hero h1 em{color:var(--at-accent)!important}

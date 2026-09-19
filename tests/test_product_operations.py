@@ -1,3 +1,5 @@
+import re
+
 from fastapi.testclient import TestClient
 
 from app.config import settings
@@ -61,7 +63,7 @@ def test_first_route_transformations_have_semantic_controls():
     chat = client.get("/chat").text
     assert 'aria-labelledby="launch-title"' in home
     assert 'id="how-it-works"' in home
-    assert 'href="/register">Meet your Emora' in home
+    assert re.search(r'<a\b[^>]*href="/register"[^>]*>\s*Meet your Emora\b', home)
     assert chat.count("data-chat-view=") == 3
     assert 'role="group" aria-label="Conversation view"' in chat
     assert 'id="jump-to-latest"' in chat

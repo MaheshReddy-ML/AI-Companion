@@ -11,6 +11,7 @@ const RULES = [
   ['shrug', /\b(?:i don(?:'t|’t) know|who knows|hard to say|it depends|there(?:'s| is) no single answer)\b/, 6],
   ['thinking', /\b(?:not sure|uncertain|let me think|might be|could be|let me consider|let me work (?:it|this) out)\b/, 6],
   ['firm', /^(?:please stop|that(?:'s| is) not okay|i need you to stop)\b/, 8],
+  ['disbelief', /^(?:i (?:find that hard to believe|can(?:not|'t) believe (?:it|that))|that (?:doesn't|does not) add up)\b/, 7],
   ['disagreeing', /^(?:no\b|not quite\b|i disagree\b|that isn't\b|that is not\b)/, 7],
   ['acknowledgment', /^(?:yes\b|exactly\b|that's right\b|absolutely\b|i agree\b|understood\b|got it\b|thank you\b)/, 6],
   ['stretch', /\b(?:let(?:'s| us) (?:take a )?stretch|stretch (?:your|our) arms|i(?:'ll| will) stretch)\b/, 8],
@@ -25,20 +26,27 @@ const NEGATED_PRAISE = /\b(?:not|never|isn['’]t|wasn['’]t)\b/;
 const wordsOf = text => text.match(/[\p{L}\p{N}]+(?:['’][\p{L}]+)?/gu) || [];
 
 export function speechGestureCues(text) {
-  const spoken = String(text || '').replace(/```[\s\S]*?```|`[^`]*`|https?:\/\/\S+|["“][^"”]*["”]/g, value => ' '.repeat(value.length));
-  const segments = spoken.match(/[^.!?;\n]+[.!?;\n]*/g) || [];
-  const totalWords = Math.max(1, wordsOf(spoken).length);
+  const timingText = String(text || '').replace(/```[\s\S]*?```|`[^`]*`|https?:\/\/\S+/g, value => ' '.repeat(value.length));
+  // Quotes still take time to speak, even though they must not trigger actions.
+  const spoken = timingText.replace(/["“][^"”]*["”]|‘[^’]*’|(?<!\w)'[^'\n]+'(?!\w)/g, value => ' '.repeat(value.length));
+  const segments = spoken.matchAll(/[^.!?;\n]+[.!?;\n]*/g);
+  const totalWords = Math.max(1, wordsOf(timingText).length);
   const cues = [];
-  let wordsBefore = 0;
-  for (const sentence of segments) {
+  for (const segment of segments) {
+    const sentence = segment[0];
     const words = wordsOf(sentence);
     const value = sentence.trim().toLowerCase().replace(/’/g, "'");
+    const leading = sentence.length - sentence.trimStart().length;
+    const wordsBefore = wordsOf(timingText.slice(0, segment.index)).length;
+    const reported = /\b(?:he|she|they|you|someone|the (?:user|character))\s+(?:said|says|wrote|asked|shouted)|\b(?:the (?:word|phrase)|for example|such as)\b/.test(value);
+    const hypothetical = /^(?:if|suppose|imagine|when someone)\b/.test(value);
     let chosen = null;
     if (!NEGATED_ACTION.test(value)) {
       for (const [gesture, pattern, priority] of RULES) {
         const match = pattern.exec(value);
         if (!match || (['applause','celebration','laugh'].includes(gesture) && NEGATED_PRAISE.test(value))) continue;
-        if (!chosen || priority > chosen.priority) chosen = {gesture, priority, offset: wordsOf(value.slice(0, match.index)).length};
+        if ((reported || hypothetical) && gesture !== 'explanation') continue;
+        if (!chosen || priority > chosen.priority) chosen = {gesture, priority, offset: wordsOf(timingText.slice(segment.index, segment.index + leading + match.index)).length};
       }
       if (!chosen && words.length >= 10) chosen = {gesture:'open_palm', priority:1, offset:0};
     }
@@ -53,7 +61,6 @@ export function speechGestureCues(text) {
           durationMs:['applause','celebration','stretch','laugh'].includes(chosen.gesture) ? 5000 : 3200});
       }
     }
-    wordsBefore += words.length;
   }
   return cues;
 }

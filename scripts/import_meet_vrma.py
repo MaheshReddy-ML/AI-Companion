@@ -33,7 +33,15 @@ SOURCES = {
     'happy-6': 'emote_clap03_all.fbx',
     'angry': 'emote_disagree_annoyedheadshake.fbx',
     'neutral-2': 'idle_once_slownod.fbx',
+    'world-sit-nod-2': 'sitting_emote_agree_headnodyes.fbx',
+    'world-sit-ack': 'sitting_emote_agree_acknowledge.fbx',
+    'world-sit-shake': 'sitting_emote_disagree_headshake.fbx',
+    'world-sit-sad': 'sitting_emote_disagree_drophead.fbx',
+    'world-sit-disbelief': 'sitting_emote_disagree_disbelief.fbx',
 }
+# These seated-source takes contribute only communicative head/neck rotations.
+# Their seated torso, root, arms and legs must never enter the standing rig.
+HEAD_GESTURES = {'world-sit-nod-2', 'world-sit-ack', 'world-sit-shake', 'world-sit-sad', 'world-sit-disbelief'}
 POSTURES = {'idle', 'idle-2', 'idle-3', 'idle-4', 'idle-7', 'world-idle-alt1', 'world-idle-alt2'}
 ARM_GESTURES = {'happy', 'happy-2', 'happy-3', 'happy-6', 'raise-hand', 'raise-hand-2', 'point', 'world-point-in', 'world-point-hold', 'world-point-out'}
 
@@ -57,6 +65,8 @@ if __name__ == '__main__':
         gltf = json.loads(data[20:20+size])
         bones = gltf['extensions']['VRMC_vrm_animation']['humanoid']['humanBones']
         mask = [b for b in bones if b in ('head', 'neck', 'spine', 'chest', 'upperChest')]
+        if name in HEAD_GESTURES:
+            mask = [b for b in bones if b in ('head', 'neck')]
         if name.startswith('idle-talking') or name in ARM_GESTURES:
             mask = [b for b in bones if b in mask or any(x in b for x in ('Shoulder','UpperArm','LowerArm','Hand','Thumb','Index','Middle','Ring','Little'))]
         if name in POSTURES:
@@ -67,6 +77,8 @@ if __name__ == '__main__':
             license='Apache-2.0', source=f'{BASE}/{remote}', upstreamAnimation=source, revision=REVISION)
         if name in POSTURES:
             entries[f'overte-{name}']['posture'] = 'relaxed'
+        if name in HEAD_GESTURES:
+            entries[f'overte-{name}']['preservePosture'] = True
     (out / 'manifest.json').write_text(json.dumps(entries, indent=2)+'\n')
     (out / 'README.md').write_text(f'''# Overte conversational animations
 
@@ -77,6 +89,8 @@ Copyright (c) 2019-2021, Vircadia contributors.
 Copyright (c) 2022-2026, Overte e.V.
 
 Original source: https://github.com/overte-org/overte/tree/master/interface/resources/avatar/animations
+
+The five world-sit head gestures (nod-2, ack, shake, sad, disbelief) use only head and neck rotations. Their preservePosture flag retains the current standing base family; seated body tracks are never applied.
 
 The upstream conversion notice describes retargeting, trimming and resampling. Emora does not modify these binaries. Gesture playback masks root, legs, expressions and gaze. The character-specific relaxed base layer uses humanoid rotations including hips and legs, while the stage owns root placement and the face retains its existing controller. Other assets mentioned in the upstream notice are not included here.
 

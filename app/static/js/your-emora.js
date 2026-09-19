@@ -18,13 +18,13 @@ import {
 } from "./common.js";
 
 import { createMeetVAD } from "./meet-vad.js?v=20260905";
-import { consumedAudioSeconds } from "./emora-speech-gestures.js?v=20260916";
+import { consumedAudioSeconds } from "./emora-speech-gestures.js?v=20260919-playback";
 
 const ENTRY_PARAMS = new URLSearchParams(window.location.search);
 const ENTRY_SESSION_ID = ENTRY_PARAMS.get("session");
 
 const ASSET_VERSION = "20260511-anime-vroid";
-const AVATAR_STAGE_MODULE = "./emora-avatar-stage.js?v=20260916-library";
+const AVATAR_STAGE_MODULE = "./emora-avatar-stage.js?v=20260919-playback";
 
 function versionAsset(url) {
   return `${url}?v=${ASSET_VERSION}`;
@@ -328,11 +328,14 @@ function startLipSync(text, options = {}) {
     }
   }
 
+  const startedAt = performance.now();
   state.lipSyncTimer = window.setInterval(() => {
     if (!state.speaking) {
       return;
     }
 
+    const playedMs = options.audioDriven ? consumedAudioSeconds(state.speechAudioRanges, state.audioContext?.currentTime || 0) * 1000 : performance.now() - startedAt;
+    state.avatarStage?.setSpeechProgress?.(playedMs, options.audioDriven ? state.speechAudioDurationMs || 0 : estimateSpeechDuration(text));
     const token = speechTokens[Math.floor(state.lipSyncIndex / 3) % speechTokens.length];
     const phase = state.lipSyncIndex % 3;
     if (phase === 0) {
@@ -442,7 +445,7 @@ function scheduleEndpoint() {
   }, hesitant ? 1800 : 850);
 }
 
-function cancelSpeechPlayback() {
+function cancelSpeechPlayback({ finishGesture = false } = {}) {
   finishPlayback?.();
   finishPlayback = null;
   state.streamGeneration += 1;
@@ -467,7 +470,7 @@ function cancelSpeechPlayback() {
   audioPlayer.src = "";
   state.speaking = false;
   state.speechLoading = false;
-  state.avatarStage?.setSpeaking(false);
+  state.avatarStage?.setSpeaking(false, "", { finishGesture });
   stopLipSync();
 }
 
@@ -620,7 +623,7 @@ async function initializeAvatarStage() {
     // Keep the optional WebGL/VRM dependency out of the critical chat path. If
     // Three.js, WebGL, or a model fails, typed conversation remains usable.
     const { createEmoraAvatarStage } = await import(AVATAR_STAGE_MODULE);
-    state.avatarStage = createEmoraAvatarStage(elements.characterCrop, { vrma: true, characterPosture: true, greetingAction: "acknowledge" });
+    state.avatarStage = createEmoraAvatarStage(elements.characterCrop, { vrma: true, characterPosture: true, greetingAction: "wave" });
     await state.avatarStage.setCharacter(currentCharacter());
     updateSignals();
   } catch (error) {
@@ -965,7 +968,7 @@ async function speakReply(text, brain = null) {
     textLength: text.length,
   });
 
-  cancelSpeechPlayback();
+  cancelSpeechPlayback({ finishGesture: !state.speaking });
   state.speechLoading = true;
   updateSignals();
   setStatus("Generating companion voice…", "info");
@@ -1142,6 +1145,7 @@ async function speakReply(text, brain = null) {
       : receivedAudio ? "The audio connection stopped before this segment finished. The full reply is in the transcript."
       : "The voice stream could not be played. Try again; the reply remains in the transcript.";
     setStatus(reason, "warning");
+    if (error.name !== "AbortError") state.avatarStage?.presentResponse?.(text);
     state.awaitingReply = false;
     resumeContinuousListening();
   } finally {
@@ -1327,6 +1331,7 @@ async function sendMessage(messageOverride = "") {
       state.avatarStage?.reactToUser?.(brain?.behavior?.userReaction || []);
       // Generation already provided thinking time; avoid an added artificial delay.
     }
+    if (!state.voiceReplies) state.avatarStage?.presentResponse?.(reply);
     if (!current()) return;
     if (!streamedSentences) {
       void speakReply(response?.speechText || reply.replace(/https?:\/\/\S+/gi, "").trim(), brain);

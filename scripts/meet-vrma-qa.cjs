@@ -14,7 +14,7 @@ const assert = require('node:assert/strict');
   fs.mkdirSync('tmp/meet-qa',{recursive:true});
   for(const model of ['female-yuna','male-haru','rose','robert']) {
     await page.evaluate(async model => stage.setCharacter({id:model,model:`/static/images/companions/${model}.vrm`}), model);
-    await page.waitForFunction(() => stage.getDiagnostics().runtime.vrma.loaded === 88, null, {timeout:30000});
+    await page.waitForFunction(() => stage.getDiagnostics().runtime.vrma.loaded === 93, null, {timeout:30000});
     await page.waitForTimeout(2700);
     await page.screenshot({path:`tmp/meet-qa/vrma-${model}-fullbody.png`});
     await page.evaluate(() => stage.greet('wave'));
@@ -24,7 +24,7 @@ const assert = require('node:assert/strict');
     assert.match(diagnostics.runtime.vrma.active,/^rb-wave/);
     reports.push({model, ...diagnostics.runtime});
     {
-      for (const gesture of (process.env.EMORA_QA_QUICK ? [] : ['point', 'open_palm', 'think', 'shrug', 'overte-idle-talking', 'overte-idle-talking-4', 'overte-nod-3', 'overte-neutral', 'overte-idle-talking-6', 'overte-idle-talking-7', 'overte-idle-3', 'overte-relaxed-3', 'overte-point', 'overte-raise-hand-2', 'overte-happy', 'overte-happy-2', 'overte-happy-3', 'overte-sad', 'rb-wave', 'rb-shrug', 'rb-laugh', 'rb-think', 'rb-happy', 'rb-relaxed', 'rb-sad'])) {
+      for (const gesture of (process.env.EMORA_QA_QUICK ? ['overte-world-sit-nod-2', 'overte-world-sit-ack', 'overte-world-sit-shake', 'overte-world-sit-sad', 'overte-world-sit-disbelief'] : ['point', 'open_palm', 'think', 'shrug', 'overte-idle-talking', 'overte-idle-talking-4', 'overte-nod-3', 'overte-neutral', 'overte-idle-talking-6', 'overte-idle-talking-7', 'overte-idle-3', 'overte-relaxed-3', 'overte-point', 'overte-raise-hand-2', 'overte-happy', 'overte-happy-2', 'overte-happy-3', 'overte-sad', 'rb-wave', 'rb-shrug', 'rb-laugh', 'rb-think', 'rb-happy', 'rb-relaxed', 'rb-sad'])) {
         await page.evaluate(gesture => stage.greet(gesture), gesture);
         await page.waitForTimeout(900);
         await page.screenshot({path:`tmp/meet-qa/vrma-${model}-${gesture}.png`});
@@ -32,7 +32,7 @@ const assert = require('node:assert/strict');
     }
     await page.evaluate(() => {stage.setSpeaking(false);stage.setListening(true);});
     await page.waitForTimeout(250);
-    assert.match((await page.evaluate(() => stage.getDiagnostics().runtime.vrma.active)) || '', /^(?:overte-(?:nod-[25]|neutral-2)|rb-nod-2)?$/, 'listening replaces speech with a brief acknowledgement');
+    assert.match((await page.evaluate(() => stage.getDiagnostics().runtime.vrma.active)) || '', /^(?:overte-(?:nod-[25]|neutral-2|world-sit-ack)|rb-nod-2)?$/, 'listening replaces speech with a brief acknowledgement');
   }
   // Exercise the public speech API: text selects a real wave, normal sentence
   // completion preserves it, and an explicit stop cancels it.
@@ -52,7 +52,7 @@ const assert = require('node:assert/strict');
   const timing = await page.evaluate(async () => {
     const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
     const { VRMLoaderPlugin } = await import('@pixiv/three-vrm');
-    const { createVRMAGestureController } = await import('/static/js/emora-vrma-controller.js?v=20260916-library');
+    const { createVRMAGestureController } = await import('/static/js/emora-vrma-controller.js?v=20260919-playback');
     const loader = new GLTFLoader(); loader.register(parser => new VRMLoaderPlugin(parser));
     const { userData: { vrm } } = await loader.loadAsync('/static/images/companions/robert.vrm');
     const controller = await createVRMAGestureController(); controller.attach(vrm);
@@ -61,6 +61,7 @@ const assert = require('node:assert/strict');
     check(controller.diagnostics().duration <= 6, 'long clips must be bounded');
     controller.beginFrame(); controller.update(1.2, {speaking:true});
     check(controller.play('wave', {duration:1.8}), 'meaningful gesture replaces ambient');
+    check(controller.diagnostics().duration <= 1.8, 'speech duration bounds complete gestures too');
     controller.beginFrame(); controller.update(0.7, {speaking:true});
     controller.stop(0.14);
     controller.beginFrame(); controller.update(0.2, {listening:true});
@@ -76,6 +77,18 @@ const assert = require('node:assert/strict');
     controller.play('wave', {force:true});
     controller.beginFrame(); controller.update(0, {});
     check(before.angleTo(hand.quaternion) < 0.001, 'replacement must not snap');
+    controller.playClip('rb-wave', {force:true});
+    controller.playClip('overte-world-sit-ack', {force:true});
+    check(controller.diagnostics().family === 'rocketbox', 'head-only cue preserves body family');
+    controller.attach(vrm);
+    controller.play('wave', {force:true, complete:true, duration:1.8});
+    check(controller.diagnostics().duration > 5, 'complete greeting is not cut off during its lead-in');
+    controller.beginFrame(); controller.update(0.1, {});
+    controller.stop(0.14);
+    controller.beginFrame(); controller.update(0.2, {speaking:true});
+    controller.beginFrame(); controller.update(0.2, {speaking:true});
+    controller.beginFrame(); controller.update(0.8, {speaking:true});
+    check(/idle-talking/.test(controller.diagnostics().active || ''), 'cooldown rejection retries within the same reply');
     let sampledClips = 0;
     for (const name of controller.diagnostics().available) {
       check(controller.playClip(name, {force:true}), `clip starts: ${name}`);
@@ -88,7 +101,7 @@ const assert = require('node:assert/strict');
       }
       sampledClips++;
     }
-    check(sampledClips === 88, 'every clip sampled through its playback window');
+    check(sampledClips === 93, 'every clip sampled through its playback window');
     controller.dispose();
     const reduced = await createVRMAGestureController({reducedMotion:true}); reduced.attach(vrm);
     check(!reduced.play('wave', {force:true}), 'reduced motion disables clips');

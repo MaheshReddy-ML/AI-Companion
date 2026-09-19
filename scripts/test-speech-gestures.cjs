@@ -15,6 +15,10 @@ const assert = require('node:assert/strict');
     ['Do not clap for this.', undefined], ["Don't wave at them.", undefined],
     ['She said "congratulations".', undefined], ['`congratulations()`', undefined],
     ['The word happy.', undefined], ['That was not great work.', undefined],
+    ['She said congratulations.', undefined], ['The phrase well done.', undefined],
+    ['If you win, congratulations.', undefined], ['Imagine we did it!', undefined],
+    ["She said 'congratulations'.", undefined], ['She said ‘well done’.', undefined],
+    ["That doesn't add up.", 'disbelief'],
   ];
   for (const [text, expected] of cases) assert.equal(gesture(text), expected, text);
   const cues = speechGestureCues('Hello there, it is nice to see you today! Click the button on the right.');
@@ -23,6 +27,10 @@ const assert = require('node:assert/strict');
   assert(speechCueTime(cues[1], 9000) > speechCueTime(cues[1], 3000));
   const dense = speechGestureCues('Yes. Yes. Exactly. Absolutely. Yes.');
   assert.equal(dense.length, 1, 'dense fragments should not spam nods');
+  const quoted = speechGestureCues('"This is a long quote with words to speak." Congratulations!')[0];
+  assert.equal(quoted.gesture, 'applause');
+  assert.equal(quoted.wordIndex, 9, 'quoted words consume audio time');
+  assert(speechCueTime(quoted, 6000) > 5000, 'gesture waits until actual praise after the quote');
   const ranges = [{start:1,end:2}, {start:5,end:7}];
   assert.equal(consumedAudioSeconds(ranges, 1.5), .5);
   assert.equal(consumedAudioSeconds(ranges, 4), 1, 'network gaps must not advance gestures');

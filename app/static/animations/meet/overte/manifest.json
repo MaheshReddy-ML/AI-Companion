@@ -1550,5 +1550,80 @@
     "source": "https://raw.githubusercontent.com/Undi95/Hanami/6787685c8d40e4e79bffbb0d389b478f32ef88d6/vrma/extra/neutral-2.vrma",
     "upstreamAnimation": "idle_once_slownod.fbx",
     "revision": "6787685c8d40e4e79bffbb0d389b478f32ef88d6"
+  },
+  "overte-world-sit-nod-2": {
+    "url": "/static/animations/meet/overte/world-sit-nod-2.vrma",
+    "bones": [
+      "neck",
+      "head"
+    ],
+    "duration": 2.5333333015441895,
+    "bytes": 136552,
+    "sha256": "b20c859167687809f6259befd1e6ffbe909dd99ced631144ecd7788a5839226e",
+    "license": "Apache-2.0",
+    "source": "https://raw.githubusercontent.com/Undi95/Hanami/6787685c8d40e4e79bffbb0d389b478f32ef88d6/vrma/world-sit-nod-2.vrma",
+    "upstreamAnimation": "sitting_emote_agree_headnodyes.fbx",
+    "revision": "6787685c8d40e4e79bffbb0d389b478f32ef88d6",
+    "preservePosture": true
+  },
+  "overte-world-sit-ack": {
+    "url": "/static/animations/meet/overte/world-sit-ack.vrma",
+    "bones": [
+      "neck",
+      "head"
+    ],
+    "duration": 2.0999999046325684,
+    "bytes": 148040,
+    "sha256": "e135cba5aebe2df73446babc2689affbaf6639afc50b776d97e21e4e8bfcdb90",
+    "license": "Apache-2.0",
+    "source": "https://raw.githubusercontent.com/Undi95/Hanami/6787685c8d40e4e79bffbb0d389b478f32ef88d6/vrma/world-sit-ack.vrma",
+    "upstreamAnimation": "sitting_emote_agree_acknowledge.fbx",
+    "revision": "6787685c8d40e4e79bffbb0d389b478f32ef88d6",
+    "preservePosture": true
+  },
+  "overte-world-sit-shake": {
+    "url": "/static/animations/meet/overte/world-sit-shake.vrma",
+    "bones": [
+      "neck",
+      "head"
+    ],
+    "duration": 2.133333444595337,
+    "bytes": 119976,
+    "sha256": "28698c2b17af29aa876a990b758b7cd627d8032679dd3f407a084424c13c8d1e",
+    "license": "Apache-2.0",
+    "source": "https://raw.githubusercontent.com/Undi95/Hanami/6787685c8d40e4e79bffbb0d389b478f32ef88d6/vrma/world-sit-shake.vrma",
+    "upstreamAnimation": "sitting_emote_disagree_headshake.fbx",
+    "revision": "6787685c8d40e4e79bffbb0d389b478f32ef88d6",
+    "preservePosture": true
+  },
+  "overte-world-sit-sad": {
+    "url": "/static/animations/meet/overte/world-sit-sad.vrma",
+    "bones": [
+      "neck",
+      "head"
+    ],
+    "duration": 3.2666666507720947,
+    "bytes": 159844,
+    "sha256": "25e571023525d3c496f570796a891361fa9b83654f64c5565656b97735c4a521",
+    "license": "Apache-2.0",
+    "source": "https://raw.githubusercontent.com/Undi95/Hanami/6787685c8d40e4e79bffbb0d389b478f32ef88d6/vrma/world-sit-sad.vrma",
+    "upstreamAnimation": "sitting_emote_disagree_drophead.fbx",
+    "revision": "6787685c8d40e4e79bffbb0d389b478f32ef88d6",
+    "preservePosture": true
+  },
+  "overte-world-sit-disbelief": {
+    "url": "/static/animations/meet/overte/world-sit-disbelief.vrma",
+    "bones": [
+      "neck",
+      "head"
+    ],
+    "duration": 4.099999904632568,
+    "bytes": 204928,
+    "sha256": "01016d3b130c557bb3f9adc3f10bfdd640e434e015366b2f6791997f8b952e53",
+    "license": "Apache-2.0",
+    "source": "https://raw.githubusercontent.com/Undi95/Hanami/6787685c8d40e4e79bffbb0d389b478f32ef88d6/vrma/world-sit-disbelief.vrma",
+    "upstreamAnimation": "sitting_emote_disagree_disbelief.fbx",
+    "revision": "6787685c8d40e4e79bffbb0d389b478f32ef88d6",
+    "preservePosture": true
   }
 }
