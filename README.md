@@ -452,18 +452,18 @@ The best contribution is one that protects the companion experience: keep change
 
 ## Licensing
 
-Copyright © 2026 Mahesh. All rights reserved.
+Project-authored source code and documentation are licensed under the
+[MIT License](LICENSE), copyright © 2026 Mahesh Reddy. Keep the copyright and
+license notice when copying or redistributing them.
 
-No project-level open-source license is currently included, so default
-copyright restrictions apply. Except where applicable law or a hosting
-platform's terms provide otherwise, the Emora source code, original interface,
-documentation, and project-owned media may not be copied, modified,
-redistributed, sublicensed, or used commercially without explicit permission
-from the copyright holder. Add a project-owned `LICENSE` file before offering
-broader permissions; that file will take precedence over this summary.
+Project-owned logos, branding, character designs, artwork, audio, and other
+non-code media remain all rights reserved unless a separate license says
+otherwise. The MIT grant does not cover third-party material. Bundled fonts,
+animations, voice-detection assets, and other third-party files retain the
+licenses and notices alongside them.
 
-Third-party packages retain their own licenses. Model weights and hosted model
-artifacts—including Qwen, MLX community conversions, Kokoro, and companion/VRM
-assets not created by this project—remain subject to their respective license
-terms and acceptable-use requirements. Review those terms before redistribution
-or production deployment. No third-party trademark ownership is claimed.
+Model weights and hosted model artifacts—including Qwen, MLX community
+conversions, and Kokoro—and companion/VRM assets not created by this project
+remain subject to their respective terms. Review those terms before
+redistribution or production deployment. No third-party trademark ownership
+is claimed.
