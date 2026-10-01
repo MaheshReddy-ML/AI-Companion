@@ -1,0 +1,229 @@
+/* A single drawn thread connects the public product examples. */
+.launch-scene-thread {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+.launch-scene-thread :is(path, circle),
+.launch-thread-svg :is(path, circle) { vector-effect: non-scaling-stroke; }
+.launch-scene-thread :is(.launch-scene-thread-track, .launch-scene-thread-draw),
+.launch-scene-thread .launch-scene-thread-signal,
+.launch-thread-svg :is(.launch-thread-track, .launch-thread-draw, .launch-thread-signal) {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.launch-scene-thread-track { stroke: var(--at-line); stroke-width: 1; opacity: .85; }
+.launch-scene-thread-draw { stroke: var(--at-accent); stroke-width: 2; }
+.launch-scene-thread-signal { stroke: var(--at-accent); stroke-width: 5; stroke-dasharray: .025 .975; opacity: 0; }
+.launch-scene-thread-node {
+  fill: var(--at-paper);
+  stroke: var(--at-accent);
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.launch-scene .launch-window { z-index: 2; }
+.launch-scene .launch-memory { z-index: 4; }
+.launch-scene .launch-next { z-index: 3; }
+.launch-scene-label {
+  position: absolute;
+  z-index: 4;
+  top: 7%;
+  left: 2%;
+  max-width: 148px;
+  border-left: 2px solid var(--at-accent);
+  padding: 6px 0 6px 12px;
+  color: var(--at-muted);
+  background: var(--at-bg);
+  font: 500 8px/1.65 'JetBrains Mono', monospace;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+.launch-scene-seal {
+  position: absolute;
+  z-index: 1;
+  right: 2%;
+  bottom: 14%;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border: 1px solid var(--at-accent);
+  border-radius: 50%;
+  background: var(--at-bg);
+  color: var(--at-accent);
+  font: italic 27px/1 'Instrument Serif', serif;
+  transform: rotate(-12deg);
+  pointer-events: none;
+}
+.launch-scene-seal::after {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 1px solid var(--at-line);
+  border-radius: 50%;
+}
+
+/* The thread stage reads as three steps even if CSS animation never runs. */
+.launch-story .launch-thread-stage {
+  position: relative;
+  display: block;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 340px;
+  margin-top: 52px;
+  padding: 42px 38px 25px;
+  border: 1px solid #46545c;
+  border-radius: 18px;
+  background: #1b2831;
+}
+.launch-thread-stage::after {
+  content: 'A THOUGHT CAN BECOME A WAY FORWARD';
+  position: absolute;
+  top: 19px;
+  right: 26px;
+  color: #cad2d2;
+  font: 500 8px/1.4 'JetBrains Mono', monospace;
+  letter-spacing: .13em;
+}
+.launch-thread-svg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+.launch-thread-track { stroke: #607079; stroke-width: 1; }
+.launch-thread-draw { stroke: #f4a28b; stroke-width: 2.5; }
+.launch-thread-signal { stroke: #fff3dd; stroke-width: 5; stroke-dasharray: .025 .975; opacity: 0; }
+.launch-thread-node {
+  fill: #1b2831;
+  stroke: #f4a28b;
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.launch-thread-steps {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  min-height: 235px;
+  margin: 0;
+  padding: 38px 0 0;
+  list-style: none;
+}
+.launch-thread-steps li { min-width: 0; padding: 0 22px; }
+.launch-thread-icon {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  margin-bottom: 32px;
+  border: 1px solid #f4a28b;
+  border-radius: 50%;
+  background: #1b2831;
+  color: #f4a28b;
+  font: 29px/1 'Instrument Serif', serif;
+}
+.launch-thread-step-index {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  padding-right: 5px;
+  background: #1b2831;
+  color: #f4a28b;
+  font: 500 9px/1.4 'JetBrains Mono', monospace;
+  letter-spacing: .13em;
+}
+html body.emora-atelier .launch-thread-steps h3 {
+  margin: 9px 0 8px;
+  color: #f5f1e7;
+  font: 500 clamp(18px, 2vw, 25px)/1.2 Sora, sans-serif;
+  letter-spacing: -.04em;
+}
+.launch .launch-thread-steps p {
+  max-width: 24ch;
+  margin: 0;
+  color: #c9d1d2;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.launch-story .launch-thread-endnote {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  border-top: 1px solid #607079;
+  padding: 16px 22px 0;
+  color: #d5dddd;
+  font: 500 9px/1.6 'JetBrains Mono', monospace;
+  letter-spacing: .06em;
+}
+
+/* The base state is complete. Animation only decorates visible sections. */
+.launch[data-motion=running] .launch-scene.is-in-view .launch-scene-thread-draw {
+  animation: launch-thread-draw 2s var(--launch-ease) both;
+}
+.launch[data-motion=running] .launch-scene.is-in-view .launch-scene-thread-node {
+  animation: launch-thread-node 1.1s var(--launch-ease) .8s both;
+}
+.launch[data-motion=running] .launch-scene.is-in-view .launch-scene-thread-signal {
+  animation: launch-thread-signal 2.8s linear 1.8s both;
+}
+.launch[data-motion=running] .launch-thread-stage.is-in-view .launch-thread-draw {
+  animation: launch-thread-draw 2.4s var(--launch-ease) both;
+}
+.launch[data-motion=running] .launch-thread-stage.is-in-view .launch-thread-node {
+  animation: launch-thread-node 1.1s var(--launch-ease) 1.2s both;
+}
+.launch[data-motion=running] .launch-thread-stage.is-in-view .launch-thread-signal {
+  animation: launch-thread-signal 3.2s linear 2.2s both;
+}
+.launch[data-motion=running] .launch-thread-stage.is-in-view .launch-thread-steps li {
+  animation: launch-thread-step .8s var(--launch-ease) both;
+}
+.launch[data-motion=running] .launch-thread-stage.is-in-view .launch-thread-steps li:nth-child(2) { animation-delay: .24s; }
+.launch[data-motion=running] .launch-thread-stage.is-in-view .launch-thread-steps li:nth-child(3) { animation-delay: .48s; }
+@keyframes launch-thread-draw { from { stroke-dasharray: 2; stroke-dashoffset: 2; } to { stroke-dasharray: 2; stroke-dashoffset: 0; } }
+@keyframes launch-thread-node { from { opacity: .45; transform: scale(.55); } to { opacity: 1; transform: scale(1); } }
+@keyframes launch-thread-step { from { opacity: .45; translate: 0 14px; } to { opacity: 1; translate: 0 0; } }
+@keyframes launch-thread-signal { 0% { stroke-dashoffset: 1; opacity: 0; } 10%, 88% { opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+
+@media (max-width: 880px) {
+  .launch-scene-label, .launch-scene-seal { display: none; }
+  .launch-story .launch-thread-stage { margin-top: 34px; padding: 42px 24px 24px; }
+  .launch-thread-stage::after { top: 17px; left: 24px; right: 24px; font-size: 7px; }
+  .launch-thread-svg { display: none; }
+  .launch-thread-steps { display: block; min-height: 0; padding: 12px 0 0; }
+  .launch-thread-steps::before { content: ''; position: absolute; top: 34px; bottom: 54px; left: 25px; border-left: 1px solid #f4a28b; }
+  .launch-thread-steps li { position: relative; display: grid; grid-template-columns: 52px minmax(0, 1fr); column-gap: 14px; padding: 17px 0; border-top: 1px solid #607079; }
+  .launch-thread-steps li:first-child { border-top: 0; }
+  .launch-thread-icon { z-index: 1; grid-column: 1; grid-row: 1 / 4; width: 50px; height: 50px; margin: 0; font-size: 24px; }
+  .launch-thread-step-index, .launch-thread-steps h3, .launch-thread-steps p { grid-column: 2; }
+  .launch-thread-step-index { grid-row: 1; }
+  .launch-thread-steps h3 { grid-row: 2; }
+  .launch-thread-steps p { grid-row: 3; }
+  .launch-thread-endnote { padding: 16px 0 0; }
+}
+@media (max-width: 360px) {
+  .launch-story .launch-thread-stage { padding-inline: 19px; }
+  .launch-thread-steps li { column-gap: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .launch :is(.launch-scene-thread-draw, .launch-thread-draw, .launch-scene-thread-node, .launch-thread-node, .launch-thread-steps li) { animation: none !important; opacity: 1 !important; translate: 0 0 !important; transform: none !important; stroke-dashoffset: 0 !important; }
+  .launch :is(.launch-scene-thread-signal, .launch-thread-signal) { display: none !important; }
+}
+.launch[data-motion=paused] :is(.launch-scene-thread-draw, .launch-thread-draw, .launch-scene-thread-node, .launch-thread-node, .launch-thread-steps li) { animation: none !important; opacity: 1 !important; translate: 0 0 !important; transform: none !important; stroke-dashoffset: 0 !important; }
+.launch[data-motion=paused] :is(.launch-scene-thread-signal, .launch-thread-signal) { display: none !important; }
+@media print { .launch :is(.launch-scene-thread-draw, .launch-thread-draw, .launch-scene-thread-node, .launch-thread-node, .launch-thread-steps li) { animation: none !important; opacity: 1 !important; stroke-dashoffset: 0 !important; } }

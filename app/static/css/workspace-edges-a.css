@@ -1,0 +1,436 @@
+/* Route-owned editorial details for Goals and Help. Keep the shared rail untouched. */
+html body.emora-atelier[data-product-page=goals] .goals-intro,
+html body.emora-atelier[data-product-page=goals] .journal-layout {
+  box-sizing:border-box;
+  width:min(920px,calc(100% - 48px));
+  margin-inline:auto;
+}
+html body.emora-atelier[data-product-page=goals] .goals-intro {
+  display:grid;
+  grid-template-columns:minmax(0,1.45fr) minmax(250px,.75fr);
+  align-items:stretch;
+  gap:clamp(32px,5vw,70px);
+  padding:clamp(42px,5vw,74px) 0 36px;
+  border-bottom:1px solid var(--at-line);
+  margin-bottom:0;
+}
+html body.emora-atelier[data-product-page=goals] .goals-intro-copy {
+  min-width:0;
+  align-self:center;
+}
+html body.emora-atelier[data-product-page=goals] .goals-intro .eyebrow span {
+  margin-left:12px;
+  color:var(--at-muted);
+}
+html body.emora-atelier[data-product-page=goals] .goals-intro h1 {
+  margin:18px 0 20px;
+  font-size:clamp(48px,5.2vw,72px);
+  line-height:1.05;
+  letter-spacing:-.065em;
+}
+html body.emora-atelier[data-product-page=goals] .goals-intro h1 em {
+  display:inline-block;
+  font-size:1.22em;
+  line-height:.98;
+  color:var(--at-accent)!important;
+}
+html body.emora-atelier[data-product-page=goals] .goals-intro-copy>p:not(.eyebrow) {
+  max-width:43ch;
+  margin:0;
+  color:var(--at-muted);
+  font-size:14px;
+  line-height:1.75;
+}
+html body.emora-atelier[data-product-page=goals] .goals-intro .studio-stat {
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px 13px;
+  margin-top:28px;
+  padding-top:15px;
+  border-top:1px solid var(--at-line);
+  color:var(--at-muted);
+  line-height:1.5;
+}
+html body.emora-atelier[data-product-page=goals] .goals-orientation {
+  position:relative;
+  display:flex;
+  min-width:0;
+  flex-direction:column;
+  justify-content:space-between;
+  overflow:hidden;
+  padding:28px;
+  background:#203039;
+  color:#f7f1e8;
+  border:1px solid #35444a;
+  border-radius:4px;
+}
+html body.emora-atelier[data-product-page=goals] .goals-orientation::after {
+  position:absolute;
+  top:18px;
+  right:-34px;
+  width:145px;
+  height:145px;
+  border:1px solid #f4a28b45;
+  border-radius:50%;
+  box-shadow:0 0 0 24px #f4a28b13,0 0 0 54px #f4a28b09;
+  content:"";
+  pointer-events:none;
+}
+html body.emora-atelier[data-product-page=goals] .goals-orientation>span {
+  color:#f3ac98;
+  font:500 10px/1.4 'JetBrains Mono',monospace;
+  letter-spacing:.16em;
+}
+html body.emora-atelier[data-product-page=goals] .goals-orientation strong {
+  position:relative;
+  z-index:1;
+  display:block;
+  max-width:11ch;
+  margin:45px 0 18px;
+  color:#f7f1e8;
+  font:400 clamp(30px,3vw,42px)/1.02 'Instrument Serif',Georgia,serif;
+}
+html body.emora-atelier[data-product-page=goals] .goals-orientation p {
+  position:relative;
+  z-index:1;
+  max-width:30ch;
+  margin:0 0 25px;
+  color:#c4cac9;
+  font-size:12px;
+  line-height:1.7;
+}
+html body.emora-atelier[data-product-page=goals] .goals-orientation a {
+  position:relative;
+  z-index:1;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding-top:12px;
+  border-top:1px solid #f7f1e833;
+  color:#f4ae98;
+  font-size:12px;
+  text-decoration:none;
+}
+html body.emora-atelier[data-product-page=goals] .goals-orientation a:hover {color:#fff7eb}
+html body.emora-atelier[data-product-page=goals] .goals-orientation a span {color:inherit!important}
+html body.emora-atelier[data-product-page=goals] .studio-mode-switcher {
+  box-sizing:border-box;
+  display:flex;
+  width:min(920px,calc(100% - 48px));
+  max-width:none;
+  justify-content:flex-start;
+  gap:0;
+  margin:0 auto;
+  padding:14px 0 0;
+  border:0;
+  border-bottom:1px solid var(--at-line);
+  border-radius:0;
+  background:transparent;
+}
+html body.emora-atelier[data-product-page=goals] .studio-mode-switcher button {
+  min-width:145px;
+  min-height:50px;
+  border:0;
+  border-bottom:2px solid transparent;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+  color:var(--at-muted);
+  font-size:13px;
+}
+html body.emora-atelier[data-product-page=goals] .studio-mode-switcher button[aria-pressed=true] {
+  border-color:var(--at-accent);
+  background:transparent;
+  color:var(--at-ink);
+  box-shadow:none;
+}
+html body.emora-atelier[data-product-page=goals] .journal-layout {
+  padding:32px 0 82px;
+  scroll-margin-top:20px;
+}
+html body.emora-atelier[data-product-page=goals] .journal-layout[data-studio-mode=archive] .journal-feed {
+  min-height:370px;
+}
+html body.emora-atelier[data-product-page=goals] .journal-layout[data-studio-mode=compose] .goal-editor {min-height:0}
+html body.emora-atelier[data-product-page=goals] .journal-feed {
+  min-width:0;
+  padding:0;
+}
+html body.emora-atelier[data-product-page=goals] .goal-field {display:grid;gap:8px;min-width:0}
+html body.emora-atelier[data-product-page=goals] .goal-field label {
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  color:var(--at-accent);
+  font:500 10px/1.4 'JetBrains Mono',monospace;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+}
+html body.emora-atelier[data-product-page=goals] .goal-field label span {color:var(--at-muted)}
+html body.emora-atelier[data-product-page=goals] #goal-title {
+  min-height:64px;
+  padding:10px 0;
+  border:0!important;
+  border-bottom:1px solid var(--at-line)!important;
+  border-radius:0!important;
+  font:400 clamp(27px,3vw,36px)/1.2 'Instrument Serif',Georgia,serif;
+}
+html body.emora-atelier[data-product-page=goals] #goal-note {
+  min-height:180px;
+  height:180px;
+  padding:12px 0;
+  border:0!important;
+  border-bottom:1px solid var(--at-line)!important;
+  border-radius:0!important;
+  font-size:14px;
+  line-height:1.8;
+}
+html body.emora-atelier[data-product-page=goals] .feed-heading {
+  align-items:end;
+  gap:18px;
+  padding:0 0 23px;
+  border-bottom:1px solid var(--at-line);
+}
+html body.emora-atelier[data-product-page=goals] .feed-heading h2 {
+  margin:8px 0 0;
+  font-size:clamp(34px,3.4vw,48px);
+}
+html body.emora-atelier[data-product-page=goals] .feed-count {
+  color:var(--at-muted);
+  white-space:normal;
+  text-align:right;
+}
+html body.emora-atelier[data-product-page=goals] .personal-empty {
+  box-sizing:border-box;
+  min-height:330px;
+  margin-top:20px;
+  padding:36px 24px;
+  border:1px solid var(--at-line);
+  border-left:3px solid var(--at-accent);
+  border-radius:3px;
+  background:var(--at-paper);
+}
+html body.emora-atelier[data-product-page=goals] .personal-empty>span {
+  width:56px;
+  height:56px;
+  background:var(--at-soft);
+  border-color:var(--at-line);
+  color:var(--at-accent);
+}
+html body.emora-atelier[data-product-page=goals] .personal-empty h3 {
+  color:var(--at-ink);
+  font-size:32px;
+}
+html body.emora-atelier[data-product-page=goals] .personal-empty p {
+  color:var(--at-muted);
+  font-size:13px;
+}
+html body.emora-atelier[data-product-page=goals] .personal-empty button {
+  min-height:42px;
+  padding:10px 18px;
+  border-color:var(--at-accent);
+  border-radius:3px;
+  color:var(--at-accent);
+}
+html body.emora-atelier[data-product-page=goals] .personal-item {
+  min-width:0;
+  padding:24px;
+  border:1px solid var(--at-line);
+  border-left:3px solid var(--at-accent);
+  border-radius:3px;
+  background:var(--at-paper);
+}
+html body.emora-atelier[data-product-page=goals] .personal-item h3 {
+  color:var(--at-ink)!important;
+  font-size:30px;
+}
+html body.emora-atelier[data-product-page=goals] .personal-item p {color:var(--at-muted)!important}
+html body.emora-atelier[data-product-page=goals] .personal-actions {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:flex-end;
+  gap:7px;
+}
+
+/* Help: a readable inset and deliberate navigation rather than edge-to-edge cards. */
+html body.emora-atelier[data-product-page=help] .library-shell {
+  box-sizing:border-box;
+  min-width:0;
+  padding-bottom:100px;
+}
+html body.emora-atelier[data-product-page=help] .library-hero {
+  align-items:end;
+  gap:clamp(28px,6vw,90px);
+  padding-top:clamp(50px,6vw,90px);
+  padding-bottom:clamp(34px,4vw,60px);
+  margin-bottom:0;
+}
+html body.emora-atelier[data-product-page=help] .library-hero h1 {
+  font-size:clamp(44px,4.5vw,68px);
+  line-height:1.08;
+}
+html body.emora-atelier[data-product-page=help] .library-hero h1 em {color:var(--at-accent)!important}
+html body.emora-atelier[data-product-page=help] .library-hero>div>p:not(.eyebrow) {
+  max-width:46ch;
+  margin:22px 0 0;
+  color:var(--at-muted);
+  font-size:14px;
+  line-height:1.75;
+}
+html body.emora-atelier[data-product-page=help] .help-search {
+  box-sizing:border-box;
+  padding:26px 28px;
+  border-radius:4px;
+  box-shadow:none;
+}
+html body.emora-atelier[data-product-page=help] .help-search input {
+  font-size:clamp(24px,2.5vw,34px);
+  line-height:1.2;
+}
+html body.emora-atelier[data-product-page=help] .help-search small {
+  color:var(--at-muted);
+  line-height:1.5;
+}
+html body.emora-atelier[data-product-page=help] .library-content {
+  gap:clamp(30px,4vw,62px);
+  padding-top:34px;
+}
+html body.emora-atelier[data-product-page=help] .library-sidebar {
+  position:sticky;
+  top:30px;
+  gap:0;
+  align-self:start;
+  padding:0 18px 0 0;
+  border-right:1px solid var(--at-line);
+}
+html body.emora-atelier[data-product-page=help] .library-sidebar p {
+  margin-bottom:17px;
+  color:var(--at-accent);
+  letter-spacing:.16em;
+}
+html body.emora-atelier[data-product-page=help] .library-sidebar a {
+  display:block;
+  padding:11px 0;
+  border-bottom:1px solid var(--at-line);
+  color:var(--at-muted);
+  line-height:1.5;
+}
+html body.emora-atelier[data-product-page=help] .library-sidebar a:hover {color:var(--at-accent)}
+html body.emora-atelier[data-product-page=help] .library-search-state {
+  display:flex;
+  align-items:center;
+  gap:14px;
+  margin:0 0 17px;
+  color:var(--at-muted);
+  font:500 10px/1.4 'JetBrains Mono',monospace;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+}
+html body.emora-atelier[data-product-page=help] .library-search-state::after {
+  display:block;
+  height:1px;
+  flex:1;
+  background:var(--at-line);
+  content:"";
+}
+html body.emora-atelier[data-product-page=help] .library-cards article {
+  position:relative;
+  display:flex;
+  min-width:0;
+  min-height:300px;
+  flex-direction:column;
+  padding:clamp(24px,3vw,42px);
+  border-top:3px solid var(--at-line)!important;
+  border-radius:3px!important;
+  box-shadow:none!important;
+  transition:border-color 180ms ease,transform 180ms ease;
+}
+html body.emora-atelier[data-product-page=help] .library-cards article:nth-child(1) {border-top-color:var(--at-accent)!important}
+html body.emora-atelier[data-product-page=help] .library-cards article:hover {transform:translateY(-3px);border-top-color:var(--at-accent)!important}
+html body.emora-atelier[data-product-page=help] .library-icon {
+  width:42px;
+  height:42px;
+  margin-bottom:24px;
+  border-radius:50%;
+  background:var(--at-soft);
+  color:var(--at-accent);
+}
+html body.emora-atelier[data-product-page=help] .library-cards h2 {
+  margin:12px 0 10px;
+  color:var(--at-ink);
+  font:400 clamp(30px,2.7vw,40px)/1.08 'Instrument Serif',Georgia,serif;
+}
+html body.emora-atelier[data-product-page=help] .library-cards p:not(.eyebrow) {
+  max-width:44ch;
+  color:var(--at-muted);
+  font-size:13px;
+  line-height:1.75;
+}
+html body.emora-atelier[data-product-page=help] .library-cards a {
+  display:flex;
+  justify-content:space-between;
+  width:100%;
+  margin-top:auto;
+  padding-top:16px;
+  border-top:1px solid var(--at-line);
+  color:var(--at-accent);
+  font-size:12px;
+}
+@media(max-width:760px) {
+  html body.emora-atelier[data-product-page=goals] .goals-intro {
+    grid-template-columns:1fr;
+    gap:24px;
+    padding-top:38px;
+  }
+  html body.emora-atelier[data-product-page=goals] .goals-orientation {
+    min-height:175px;
+    padding:22px;
+  }
+  html body.emora-atelier[data-product-page=goals] .goals-orientation strong {
+    max-width:none;
+    margin:25px 0 10px;
+    font-size:31px;
+  }
+  html body.emora-atelier[data-product-page=goals] .goals-orientation p {margin-bottom:15px}
+  html body.emora-atelier[data-product-page=goals] .goals-intro .studio-stat {display:none}
+  html body.emora-atelier[data-product-page=goals] .studio-mode-switcher button {
+    min-width:0;
+    flex:1;
+  }
+  html body.emora-atelier[data-product-page=help] .library-shell {padding-inline:20px}
+  html body.emora-atelier[data-product-page=help] .library-hero {
+    grid-template-columns:1fr;
+    gap:28px;
+    padding:38px 0 32px;
+  }
+  html body.emora-atelier[data-product-page=help] .library-content {
+    grid-template-columns:1fr;
+    gap:30px;
+    padding:24px 0 0;
+  }
+  html body.emora-atelier[data-product-page=help] .library-sidebar {
+    position:static;
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:0 16px;
+    padding:0;
+    border:0;
+  }
+  html body.emora-atelier[data-product-page=help] .library-sidebar p {grid-column:1/-1;margin-bottom:8px}
+  html body.emora-atelier[data-product-page=help] .library-cards article {min-height:250px}
+}
+@media(max-width:420px) {
+  html body.emora-atelier[data-product-page=goals] .goals-intro,
+  html body.emora-atelier[data-product-page=goals] .journal-layout,
+  html body.emora-atelier[data-product-page=goals] .studio-mode-switcher {width:calc(100% - 40px)}
+  html body.emora-atelier[data-product-page=goals] .goals-intro h1 {font-size:46px}
+  html body.emora-atelier[data-product-page=goals] .goals-orientation strong {font-size:28px}
+  html body.emora-atelier[data-product-page=goals] .feed-heading {align-items:start;flex-direction:column}
+  html body.emora-atelier[data-product-page=goals] .feed-count {text-align:left}
+  html body.emora-atelier[data-product-page=help] .library-shell {padding-inline:18px}
+  html body.emora-atelier[data-product-page=help] .help-search {padding:23px 20px}
+  html body.emora-atelier[data-product-page=help] .library-cards article {padding:25px 22px}
+}
+@media(prefers-reduced-motion:reduce) {
+  html body.emora-atelier[data-product-page=help] .library-cards article {transition:none}
+}

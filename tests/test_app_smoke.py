@@ -402,7 +402,7 @@ def test_workspace_sections_expose_working_selection_and_empty_state_contracts()
     payment_js = client.get("/static/js/payment.js").text
 
     assert 'id="insight-range-picker" role="radiogroup"' in insights
-    assert 'class="workspace-section-nav" aria-label="Insights sections"' in insights
+    assert 'class="workspace-section-nav insights-report-nav" aria-label="Insights sections"' in insights
     assert 'id="insights-patterns"' in insights
     assert 'aria-pressed="false" data-mood="calm"' in insights
     assert 'class="profile-category-nav" aria-label="Profile settings sections"' in profile
@@ -530,7 +530,8 @@ def test_insights_exposes_real_plan_gated_premium_brief():
     assert 'class="insights-premium-brief"' in page
     assert 'data-entitlement="advanced_insights"' in page
     assert 'id="premium-tone-direction"' in page
-    assert "workspace-shell.js?v=20260822-premium-depth-v2" in page
+    assert 'src="/static/js/workspace-shell.js?v=' in page
+    assert 'href="/static/css/insights-report.css?v=' in page
     assert 'class="insights-period-reflection"' in page
     assert 'id="reflection-timeline"' in page
     assert 'data-insight-days="90" data-entitlement="look_back"' in page

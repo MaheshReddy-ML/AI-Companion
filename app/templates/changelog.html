@@ -1,11 +1,16 @@
 {% extends "base.html" %}
-{% block body_class %}app-body public-information-page{% endblock %}
+{% block body_class %}app-body public-information-page public-changelog{% endblock %}
+{% block design_extra %}<link rel="stylesheet" href="/static/css/public-information.css?v=20260930" />{% endblock %}
 {% block content %}
 <main class="public-information" id="main-content">
-  <a class="workspace-logo" href="/"><img src="/static/images/emora-logo-v2-64.png" alt=""><span>EMORA</span></a>
-  <p class="workspace-kicker">CHANGELOG</p><h1>What changed, without the fog.</h1>
-  <article><time datetime="2026-08-30">30 August 2026</time><h2>Trust and product operations</h2><ul><li><strong>Added:</strong> consented, content-free journey events and resumable first-run state.</li><li><strong>Added:</strong> server-owned feature controls for web grounding, scheduled delivery, and community writes.</li><li><strong>Added:</strong> public Trust Center, live status, robots rules, and public sitemap.</li><li><strong>Privacy:</strong> product analytics remains off until explicitly enabled and expires after 90 days.</li></ul></article>
-  <article><time datetime="2026-08-28">28 August 2026</time><h2>Premium experience completion</h2><ul><li><strong>Added:</strong> guided Sessions, Weekly Review, Memory Center, Research Studio entry, and richer notifications.</li><li><strong>Improved:</strong> shared workspace navigation while preserving immersive Play and Meet Emora layouts.</li></ul></article>
-  <p><a href="/trust">Read the Trust Center</a> · <a href="/status">Check status</a></p>
+  <div class="public-brand-row"><a class="public-brand" href="/" aria-label="Emora home"><img src="/static/images/emora-logo-v2-64.png" alt="" width="40" height="40"><span>emora<span aria-hidden="true">.</span></span></a><span class="public-brand-meta">THE CLEAR RECORD <span aria-hidden="true">/</span> 03</span></div>
+  <header class="public-hero">
+    <div class="public-hero-title"><p class="workspace-kicker">CHANGELOG</p><h1>What changed,<br><em>without the fog.</em></h1></div>
+    <div class="public-hero-note"><span class="public-note-number" aria-hidden="true">PRODUCT / NOTES</span><p class="public-lead">A dated record of product changes and the choices behind them.</p><span class="public-note-footer">From newest to oldest.</span></div>
+  </header>
+  <div class="public-section-heading"><span>RELEASE NOTES</span><span>CHRONOLOGICAL RECORD</span></div>
+  <article class="public-change-entry"><div class="public-change-date"><span aria-hidden="true">01</span><time datetime="2026-08-30">30 August 2026</time></div><div><h2>Trust and product operations</h2><ul><li><strong>Added:</strong> consented, content-free journey events and resumable first-run state.</li><li><strong>Added:</strong> server-owned feature controls for web grounding, scheduled delivery, and community writes.</li><li><strong>Added:</strong> public Trust Center, live status, robots rules, and public sitemap.</li><li><strong>Privacy:</strong> product analytics remains off until explicitly enabled and expires after 90 days.</li></ul></div></article>
+  <article class="public-change-entry"><div class="public-change-date"><span aria-hidden="true">02</span><time datetime="2026-08-28">28 August 2026</time></div><div><h2>Premium experience completion</h2><ul><li><strong>Added:</strong> guided Sessions, Weekly Review, Memory Center, Research Studio entry, and richer notifications.</li><li><strong>Improved:</strong> shared workspace navigation while preserving immersive Play and Meet Emora layouts.</li></ul></div></article>
+  <footer class="public-information-footer"><p><a href="/trust">Read the Trust Center</a> <span aria-hidden="true">·</span> <a href="/status">Check status</a></p><a href="/">Return to Emora <span aria-hidden="true">↗</span></a></footer>
 </main>
 {% endblock %}

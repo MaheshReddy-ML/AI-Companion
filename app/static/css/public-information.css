@@ -1,0 +1,332 @@
+/* Public factual pages: an editorial record with readable edges and in-flow navigation. */
+html body.emora-atelier.public-information-page {
+  --pi-bg: #151f25;
+  --pi-ink: #f4f1e9;
+  --pi-muted: #bac7c3;
+  --pi-line: #445159;
+  --pi-accent: #f0a08b;
+  --pi-panel: #ecd7cc;
+  --pi-panel-ink: #1d2d30;
+  --pi-panel-muted: #526266;
+  --pi-panel-accent: #873c2d;
+  margin: 0;
+  padding-bottom: 0;
+  background: var(--pi-bg);
+  color: var(--pi-ink);
+}
+html.light body.emora-atelier.public-information-page {
+  --pi-bg: #f4f1e9;
+  --pi-ink: #233333;
+  --pi-muted: #52625f;
+  --pi-line: #d1d1c7;
+  --pi-accent: #aa402c;
+  --pi-panel: #1c2a30;
+  --pi-panel-ink: #f7f3eb;
+  --pi-panel-muted: #c8d1cc;
+  --pi-panel-accent: #f6a890;
+}
+html body.emora-atelier.public-information-page .public-information {
+  box-sizing: border-box;
+  width: min(1160px, calc(100% - 64px));
+  max-width: none;
+  margin: 0 auto;
+  padding: 30px 0 82px;
+}
+html body.emora-atelier.public-information-page .factual-concierge {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: min(420px, 100%);
+  margin: 0 0 58px auto;
+  padding: 4px;
+  overflow: visible;
+  border: 1px solid var(--pi-line);
+  border-radius: 6px;
+  background: transparent;
+}
+html body.emora-atelier.public-information-page .factual-concierge a {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 3px;
+  color: var(--pi-muted);
+  font: 500 11px/1.3 "Sora", sans-serif;
+  white-space: nowrap;
+}
+html body.emora-atelier.public-information-page .factual-concierge a[aria-current="page"] {
+  background: var(--pi-panel);
+  color: var(--pi-panel-ink);
+}
+html body.emora-atelier.public-information-page .factual-concierge a:hover {
+  color: var(--pi-ink);
+  background: color-mix(in srgb, var(--pi-ink) 7%, transparent);
+}
+html body.emora-atelier.public-information-page .factual-concierge a[aria-current="page"]:hover { color: var(--pi-panel-ink); background: var(--pi-panel); }
+html body.emora-atelier.public-information-page :is(a,button):focus-visible {
+  outline: 2px solid var(--pi-accent);
+  outline-offset: 3px;
+}
+.public-information-page .public-brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--pi-line);
+}
+.public-information-page .public-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 44px;
+  color: var(--pi-ink);
+  text-decoration: none;
+}
+.public-information-page .public-brand img { display: block; width: 40px; height: 40px; border-radius: 10px; }
+.public-information-page .public-brand > span { color: var(--pi-ink); font: 400 38px/.9 "Instrument Serif", Georgia, serif; letter-spacing: -.06em; }
+.public-information-page .public-brand > span span { color: var(--pi-accent); }
+.public-information-page .public-brand-meta,
+.public-information-page .public-section-heading,
+.public-information-page .public-note-number,
+.public-information-page .public-note-footer,
+.public-information-page .public-record-index,
+.public-information-page .public-change-date > span {
+  font: 500 10px/1.5 "JetBrains Mono", monospace;
+  letter-spacing: .13em;
+}
+.public-information-page .public-brand-meta { color: var(--pi-muted); white-space: nowrap; }
+.public-information-page .public-brand-meta span { margin-inline: 8px; color: var(--pi-accent); }
+.public-information-page .public-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.42fr) minmax(290px, .58fr);
+  gap: clamp(30px, 5vw, 80px);
+  align-items: end;
+  padding: clamp(58px, 8vw, 116px) 0 clamp(62px, 8vw, 110px);
+}
+.public-information-page .public-hero-title { min-width: 0; }
+.public-information-page .public-hero-title .workspace-kicker {
+  margin: 0 0 24px;
+  color: var(--pi-accent);
+  font: 600 11px/1.4 "JetBrains Mono", monospace;
+  letter-spacing: .2em;
+}
+html body.emora-atelier.public-information-page .public-hero h1 {
+  max-width: none;
+  margin: 0;
+  color: var(--pi-ink);
+  font: 400 clamp(56px, 6.5vw, 98px)/.94 "Instrument Serif", Georgia, serif;
+  letter-spacing: -.055em;
+  text-wrap: balance;
+}
+.public-information-page .public-hero h1 em { color: var(--pi-accent); font-weight: 400; }
+.public-information-page .public-hero-note {
+  display: flex;
+  min-width: 0;
+  min-height: 290px;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(26px, 3vw, 40px);
+  border-radius: 3px;
+  background: var(--pi-panel);
+  color: var(--pi-panel-ink);
+}
+.public-information-page .public-note-number { color: var(--pi-panel-accent); }
+html body.emora-atelier.public-information-page main.public-information header.public-hero .public-hero-note p.public-lead {
+  margin: 40px 0;
+  color: var(--pi-panel-ink) !important;
+  font: 400 clamp(26px, 2.35vw, 35px)/1.18 "Instrument Serif", Georgia, serif;
+  letter-spacing: -.025em;
+}
+.public-information-page .public-note-footer { color: var(--pi-panel-muted); letter-spacing: .02em; }
+.public-information-page .public-section-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 15px 0 18px;
+  border-top: 2px solid var(--pi-accent);
+  color: var(--pi-muted);
+}
+.public-information-page .public-section-heading span:first-child { color: var(--pi-accent); }
+html body.emora-atelier.public-information-page .public-information > .public-record-row {
+  display: grid;
+  grid-template-columns: 52px minmax(190px, .72fr) minmax(0, 1fr);
+  gap: clamp(16px, 3vw, 42px);
+  align-items: start;
+  margin: 0;
+  padding: 34px 0 38px;
+  border: 0 !important;
+  border-top: 1px solid var(--pi-line) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.public-information-page .public-record-index { color: var(--pi-accent); }
+html body.emora-atelier.public-information-page .public-record-row h2,
+html body.emora-atelier.public-information-page .public-change-entry h2 {
+  margin: 0;
+  color: var(--pi-ink) !important;
+  font: 400 clamp(29px, 2.5vw, 39px)/1.03 "Instrument Serif", Georgia, serif;
+  letter-spacing: -.025em;
+}
+html body.emora-atelier.public-information-page .public-record-row p {
+  max-width: 650px;
+  margin: 0;
+  color: var(--pi-muted) !important;
+  font: 400 14px/1.85 "Sora", sans-serif;
+}
+html body.emora-atelier.public-information-page .public-record-row p a,
+html body.emora-atelier.public-information-page .public-information-footer a,
+html body.emora-atelier.public-information-page .public-change-entry a {
+  color: var(--pi-ink);
+  text-decoration-color: var(--pi-accent);
+  text-underline-offset: 4px;
+}
+.public-information-page .status-component-list {
+  display: block;
+  margin: 0;
+  padding: 0;
+  counter-reset: component;
+}
+.public-information-page .status-component-list > div {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) minmax(180px, .65fr);
+  gap: 18px;
+  align-items: center;
+  min-height: 76px;
+  margin: 0;
+  padding: 15px 0;
+  border: 0;
+  border-top: 1px solid var(--pi-line);
+  border-radius: 0;
+  background: transparent;
+}
+.public-information-page .status-component-list > div::before {
+  counter-increment: component;
+  content: counter(component, decimal-leading-zero);
+  color: var(--pi-accent);
+  font: 500 10px "JetBrains Mono", monospace;
+}
+.public-information-page .status-component-list strong { color: var(--pi-ink) !important; font-size: 16px; font-weight: 500; }
+.public-information-page .status-component-list span { justify-self: start; color: var(--pi-muted); font-size: 12px; line-height: 1.5; text-transform: capitalize; }
+.public-information-page .public-status-note {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 18px;
+  margin: 42px 0 0;
+  padding: 24px 0;
+  border-top: 1px solid var(--pi-line);
+}
+.public-information-page .public-status-note > span { color: var(--pi-accent); font-size: 20px; }
+html body.emora-atelier.public-information-page .public-status-note p { max-width: 620px; margin: 0; color: var(--pi-muted) !important; font-size: 13px; line-height: 1.7; }
+html body.emora-atelier.public-information-page .public-information > .public-change-entry {
+  display: grid;
+  grid-template-columns: minmax(190px, .35fr) minmax(0, 1fr);
+  gap: 40px;
+  margin: 0;
+  padding: 40px 0 48px;
+  border: 0;
+  border-top: 1px solid var(--pi-line);
+  background: transparent;
+}
+.public-information-page .public-change-date { display: flex; flex-direction: column; gap: 18px; }
+.public-information-page .public-change-date > span { color: var(--pi-accent); }
+.public-information-page .public-change-date time { color: var(--pi-muted); font-size: 12px; }
+.public-information-page .public-change-entry ul { display: grid; gap: 16px; margin: 28px 0 0; padding: 0; list-style: none; }
+html body.emora-atelier.public-information-page .public-change-entry li {
+  position: relative;
+  display: block;
+  padding-left: 24px;
+  color: var(--pi-muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+.public-information-page .public-change-entry li::before { position: absolute; top: 9px; left: 0; content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--pi-accent); }
+.public-information-page .public-change-entry li strong { color: var(--pi-ink) !important; font-weight: 600; }
+.public-information-page .public-information-footer {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 36px;
+  margin-top: 52px;
+  padding-top: 26px;
+  border-top: 1px solid var(--pi-line);
+}
+html body.emora-atelier.public-information-page .public-information-footer p {
+  max-width: 650px;
+  margin: 0;
+  color: var(--pi-muted) !important;
+  font-size: 12px;
+  line-height: 1.7;
+}
+.public-information-page .public-information-footer > a { display: inline-flex; flex: 0 0 auto; gap: 24px; align-items: center; min-height: 44px; font-size: 12px; text-decoration: none; }
+.public-information-page .public-information-footer > a span { color: var(--pi-accent); font-size: 20px; }
+@media (prefers-reduced-motion: no-preference) {
+  .public-information-page .public-hero-title,
+  .public-information-page .public-hero-note { animation: public-page-arrive .7s cubic-bezier(.22,1,.36,1) both; }
+  .public-information-page .public-hero-note { animation-delay: .1s; }
+  @keyframes public-page-arrive { from { opacity: 0; transform: translateY(18px); } }
+}
+@media (max-width: 900px) {
+  html body.emora-atelier.public-information-page .mobile-app-nav {
+    position: static;
+    inset: auto;
+    z-index: auto;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    box-sizing: border-box;
+    width: min(1160px, calc(100% - 64px));
+    height: auto;
+    margin: 0 auto 28px;
+    padding: 12px;
+    overflow: visible;
+    border: 1px solid var(--pi-line);
+    border-radius: 4px;
+    background: transparent !important;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  html body.emora-atelier.public-information-page .mobile-app-nav-item {
+    display: flex;
+    min-width: 0;
+    min-height: 62px;
+    flex: auto;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    border-radius: 3px;
+    color: var(--pi-muted) !important;
+  }
+  html body.emora-atelier.public-information-page .mobile-app-nav-item:hover,
+  html body.emora-atelier.public-information-page .mobile-app-nav-item:focus-visible { background: color-mix(in srgb, var(--pi-ink) 7%, transparent); color: var(--pi-ink) !important; }
+  .public-information-page .public-hero { grid-template-columns: minmax(0, 1fr); gap: 38px; padding-block: 64px 70px; }
+  .public-information-page .public-hero-note { min-height: 0; }
+  html body.emora-atelier.public-information-page .public-hero-note .public-lead { margin: 30px 0; }
+}
+@media (max-width: 660px) {
+  html body.emora-atelier.public-information-page .public-information { width: calc(100% - 40px); padding-top: 18px; padding-bottom: 54px; }
+  html body.emora-atelier.public-information-page .factual-concierge { grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; margin-bottom: 40px; }
+  html body.emora-atelier.public-information-page .factual-concierge a { min-height: 48px; }
+  .public-information-page .public-brand-row { align-items: start; }
+  .public-information-page .public-brand-meta { max-width: 80px; white-space: normal; text-align: right; font-size: 8px; }
+  .public-information-page .public-brand-meta span { margin-inline: 2px; }
+  .public-information-page .public-hero { gap: 31px; padding-block: 55px 56px; }
+  html body.emora-atelier.public-information-page .public-hero h1 { font-size: clamp(46px, 13vw, 70px); line-height: .98; }
+  .public-information-page .public-hero-title .workspace-kicker { margin-bottom: 20px; }
+  .public-information-page .public-hero-note { padding: 24px; }
+  html body.emora-atelier.public-information-page .public-hero-note .public-lead { font-size: 28px; }
+  .public-information-page .public-note-footer { font-size: 9px; }
+  html body.emora-atelier.public-information-page .public-information > .public-record-row { grid-template-columns: 30px minmax(0, 1fr); gap: 10px 16px; padding: 28px 0 32px; }
+  .public-information-page .public-record-row h2 { grid-column: 2; }
+  html body.emora-atelier.public-information-page .public-record-row p { grid-column: 2; font-size: 13px; line-height: 1.78; }
+  .public-information-page .public-section-heading { font-size: 9px; }
+  .public-information-page .status-component-list > div { grid-template-columns: 30px minmax(0, 1fr); gap: 5px 16px; min-height: 78px; padding: 15px 0; }
+  .public-information-page .status-component-list > div::before { grid-row: 1 / 3; align-self: start; margin-top: 4px; }
+  .public-information-page .status-component-list span { grid-column: 2; }
+  .public-information-page .public-status-note { grid-template-columns: 30px minmax(0, 1fr); gap: 16px; }
+  html body.emora-atelier.public-information-page .public-information > .public-change-entry { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 30px 0 38px; }
+  .public-information-page .public-change-date { flex-direction: row; align-items: center; gap: 22px; }
+  .public-information-page .public-change-entry ul { gap: 13px; margin-top: 24px; }
+  .public-information-page .public-information-footer { align-items: start; flex-direction: column; gap: 16px; margin-top: 28px; }
+  html body.emora-atelier.public-information-page .mobile-app-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); width: calc(100% - 40px); }
+}

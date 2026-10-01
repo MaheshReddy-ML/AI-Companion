@@ -1,20 +1,20 @@
 import { apiRequest, escapeHtml, getStoredUser, getToken, toggleTheme } from "./common.js";
 
 const dialog = document.getElementById("workspace-command-dialog");
-const trigger = document.getElementById("workspace-command-trigger");
+const triggers = [...document.querySelectorAll("[data-workspace-command-trigger]")];
 const input = document.getElementById("workspace-command-input");
 const status = document.getElementById("workspace-command-status");
 const results = document.getElementById("workspace-command-results");
 const actions = document.getElementById("workspace-command-actions");
 const draftList = document.getElementById("workspace-draft-list");
 const clearDrafts = document.getElementById("workspace-clear-drafts");
-const shortcutModifier = document.querySelector(".workspace-command-modifier");
+const shortcutModifiers = document.querySelectorAll(".workspace-command-modifier");
 const DRAFT_MAX_AGE = 30 * 24 * 60 * 60 * 1000;
 let searchTimer = null;
 let searchController = null;
 let searchGeneration = 0;
 
-if (shortcutModifier) shortcutModifier.textContent = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl+";
+shortcutModifiers.forEach((modifier) => { modifier.textContent = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl+"; });
 
 function applyAccessibility(preferences = {}) {
   const root = document.documentElement;
@@ -133,7 +133,7 @@ async function searchWorkspace(query) {
   }
 }
 
-trigger?.addEventListener("click", openPalette);
+triggers.forEach((trigger) => trigger.addEventListener("click", openPalette));
 dialog?.querySelector("[data-command-close]")?.addEventListener("click", closePalette);
 dialog?.addEventListener("click", (event) => { if (event.target === dialog) closePalette(); });
 window.addEventListener("keydown", (event) => {

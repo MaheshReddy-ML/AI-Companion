@@ -1,6 +1,14 @@
 <aside class="workspace-rail shared-workspace-rail sidebar"{% if page_title == 'Chat with Emora' %} id="dashboard-sidebar"{% endif %} aria-label="Emora workspace">
   <a class="workspace-logo" href="/dashboard" aria-label="Emora dashboard"><span><img src="/static/images/emora-logo-v2-192.png?v=20260911-emora-brand" alt="" aria-hidden="true" /></span><strong>emora</strong></a>
 
+  {% if page_title != 'Emora Play' %}
+  <button class="workspace-command-trigger workspace-command-trigger--rail" id="workspace-command-trigger" data-workspace-command-trigger type="button" aria-label="Search chats, journal entries, goals, moments, and memories" title="Search your space">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4 4"></path></svg>
+    <span class="workspace-search-trigger-copy"><strong>Search your space</strong><small>Chats, journal, goals and more</small></span>
+    <kbd><span class="workspace-command-modifier">⌘</span>K</kbd>
+  </button>
+  {% endif %}
+
   <div class="workspace-presence" role="status" aria-live="polite" aria-atomic="true">
     <span class="workspace-presence-light" aria-hidden="true"></span>
     <span>Emora is <strong data-emora-presence-label>idle</strong></span>

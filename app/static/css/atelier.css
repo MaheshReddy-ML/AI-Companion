@@ -345,6 +345,8 @@ html body.emora-atelier.emora-atelier .sidebar-plan-access :is(small,strong,span
 html body.emora-atelier.emora-atelier .sidebar-plan-mark{background:var(--at-soft)!important;color:var(--at-accent)!important;border:0;border-radius:3px}
 html body.emora-atelier.emora-atelier :is(.workspace-command-trigger>svg,.workspace-command-trigger kbd){color:var(--at-muted)}
 html body.emora-atelier.emora-atelier .studio-intro{display:block;min-height:0;padding:30px 0 24px;max-width:none}
+/* Align the journal heading with the centered writing page at every width. */
+html body.emora-atelier.emora-atelier[data-product-page=journal] .studio-intro{padding-inline:max(20px,calc((100% - 920px)/2))}
 html body.emora-atelier.emora-atelier .studio-intro h1{margin:18px 0}
 html body.emora-atelier.emora-atelier .studio-intro>p:not(.eyebrow){color:var(--at-muted);font-size:13px;max-width:600px}
 html body.emora-atelier.emora-atelier .studio-stat{margin-top:20px;justify-content:flex-start}

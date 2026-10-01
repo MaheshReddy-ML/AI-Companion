@@ -2,6 +2,7 @@
 <a class="mobile-app-nav-item" href="/dashboard"><i aria-hidden="true">⌂</i><span>Home</span></a>
 <a class="mobile-app-nav-item" href="/chat?new=1"><i aria-hidden="true">□</i><span>Chat</span></a>
 <a class="mobile-app-nav-item" href="/your-emora"><i aria-hidden="true">✦</i><span>Meet</span></a>
+{% if page_title != 'Emora Play' %}<button class="mobile-app-nav-item workspace-command-trigger--mobile" type="button" data-workspace-command-trigger aria-label="Search your space"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4 4"></path></svg><span>Search</span></button>{% endif %}
 <button class="mobile-app-nav-item" type="button" id="mobile-more" aria-haspopup="dialog" aria-controls="mobile-navigation-dialog" aria-expanded="false"><i aria-hidden="true">☰</i><span>More</span></button>
 </nav>
 <dialog class="navigation-sheet" id="mobile-navigation-dialog" aria-labelledby="navigation-title">

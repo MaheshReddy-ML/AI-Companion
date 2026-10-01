@@ -1,0 +1,390 @@
+/* Emora's chapter rhythm: solid color, large type and one moving thread. */
+.launch { --kinetic-ease: cubic-bezier(.19, 1, .22, 1); overflow-x: clip; }
+.launch-title-line { display: block; overflow: hidden; padding-bottom: .2em; margin-bottom: -.2em; }
+.launch-title-line > span { display: inline-block; transform-origin: left bottom; }
+.launch-hero { position: relative; }
+.launch-hero::before {
+  content: '';
+  position: absolute;
+  top: 16px;
+  left: 0;
+  width: 96px;
+  height: 3px;
+  background: var(--at-accent);
+}
+.launch-hero-copy { position: relative; z-index: 2; }
+.launch-hero-copy .launch-eyebrow { margin-bottom: 29px; }
+.launch-hero .launch-lead { max-width: 47ch; font-size: clamp(14px, 1.25vw, 17px); line-height: 1.75; }
+.launch-scene { perspective: 1100px; }
+.launch-scene .launch-window { transform-origin: 50% 80%; }
+.launch-scene .launch-next { transform-origin: 50% 0; }
+.launch-scene-caption { text-transform: uppercase; }
+
+/* A full-width announcement acts as the color beat after the hero. */
+html body.emora-frontpage .launch-capabilities {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 104px;
+  margin: 0 -1.5%;
+  padding: 25px 2.8%;
+  border: 1px solid var(--at-accent);
+  border-radius: 13px;
+  background: var(--at-accent);
+  color: var(--at-on-accent);
+}
+.launch-capabilities::after {
+  content: '';
+  position: absolute;
+  right: -45px;
+  top: -85px;
+  z-index: -1;
+  width: 260px;
+  height: 260px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  opacity: .28;
+}
+.launch-capabilities p,
+.launch-capabilities strong,
+.launch-capabilities > span,
+.launch-capabilities b,
+.launch-capabilities > a { color: var(--at-on-accent); }
+.launch-capabilities p { font: 500 10px/1.55 'JetBrains Mono', monospace; letter-spacing: .035em; }
+.launch-capabilities strong { font-weight: 500; }
+.launch-capabilities > span { gap: 9px; font-size: 26px; }
+.launch-capabilities b { font-size: 12px; font-weight: 600; }
+.launch-capabilities > a { padding-bottom: 4px; border-bottom: 1px solid currentColor; font-size: 10px; }
+.launch .launch-capabilities a:focus-visible,
+.launch .launch-closing a:focus-visible { outline-color: var(--at-on-accent) !important; }
+
+/* Chapter one: the thought becomes a visible path. */
+.launch-story { position: relative; padding-top: 112px; }
+.launch-story::before {
+  content: '01';
+  position: absolute;
+  top: 47px;
+  right: 18px;
+  color: var(--at-accent);
+  font: 400 clamp(68px, 11vw, 160px)/1 'Instrument Serif', serif;
+  opacity: .2;
+  pointer-events: none;
+}
+.launch-story > .launch-eyebrow { color: var(--at-accent); }
+.launch-story > div:first-of-type { position: relative; z-index: 1; }
+.launch-story h2 { max-width: none; }
+.launch-story h2 em { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .11em; }
+.launch-story > div:first-of-type > p { max-width: 35ch; font-size: clamp(12px, 1.12vw, 15px); }
+/* The thread stage is a full-width diagram, not the preceding two-column copy. */
+.launch-story > .launch-thread-stage { display: block; }
+.launch-thread-stage { box-shadow: 10px 10px 0 var(--at-soft); }
+
+/* Chapters two and three: a product artifact enters against editorial type. */
+.launch-features { position: relative; }
+.launch-feature { position: relative; isolation: isolate; border-radius: 16px; }
+.launch-feature-copy { position: relative; z-index: 1; overflow: hidden; }
+.launch-feature h2 { max-width: 18ch; font-size: clamp(39px, 4.2vw, 61px); line-height: 1.08; }
+.launch-feature-copy > p:not(.launch-eyebrow) { max-width: 43ch; font-size: clamp(12px, 1.08vw, 14px); }
+.launch-talk .launch-feature-copy { border-left: 7px solid var(--at-accent); }
+.launch-reflect .launch-feature-copy { border-right: 7px solid var(--at-accent); }
+.launch-reflect { background: var(--at-soft); }
+.launch-reflect .launch-journal { border-right: 1px solid var(--at-line); }
+.launch-reflect .launch-paper { box-shadow: 13px 13px 0 var(--at-raised); }
+
+/* An accent panel gives the interactive product tabs their own scene. */
+html body.emora-atelier .launch-demo {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 410px;
+  border-radius: 16px;
+  box-shadow: 10px 10px 0 var(--at-soft);
+}
+.launch-demo header,
+.launch-demo .cinematic-demo-tabs,
+.launch-demo-panels { position: relative; z-index: 1; }
+.launch-demo header h2 { max-width: 9ch; font-size: clamp(35px, 4vw, 60px); line-height: 1.02; }
+.launch-demo-panels h3 { max-width: 17ch; font-size: clamp(34px, 3.5vw, 50px) !important; }
+.launch-demo-panels p { max-width: 45ch; font-size: 13px; }
+@media (min-width: 761px) {
+  .launch-demo::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: 0;
+    width: 42%;
+    background: var(--at-accent);
+  }
+  .launch-demo header .edition-label,
+  .launch-demo header > span { color: var(--at-on-accent); }
+  html body.emora-atelier .launch-demo header h2 { color: var(--at-on-accent) !important; }
+  .launch-demo .cinematic-demo-tabs button:not([aria-selected=true]) { border-color: var(--at-on-accent) !important; color: var(--at-on-accent) !important; }
+  html body.emora-atelier .launch-demo .cinematic-demo-tabs button[aria-selected=true] { border-color: var(--at-paper) !important; background: var(--at-paper) !important; color: var(--at-ink) !important; }
+  .launch-demo .cinematic-demo-tabs button:hover { background: var(--at-paper) !important; color: var(--at-ink) !important; }
+}
+
+/* Meeting and trust alternate between open paper and an ink chapter. */
+.launch-meeting { position: relative; border-top: 1px solid var(--at-line); }
+.launch-meeting::before {
+  content: '';
+  position: absolute;
+  top: -3px;
+  left: 0;
+  width: 90px;
+  height: 5px;
+  background: var(--at-accent);
+}
+.launch-meeting ol { border-left: 1px solid var(--at-line); padding-left: 28px; }
+.launch-meeting li { position: relative; }
+.launch-meeting li::before {
+  content: '';
+  position: absolute;
+  top: 39px;
+  left: -33px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--at-accent);
+}
+.launch-meeting li > span { font-size: clamp(38px, 4vw, 58px); line-height: .9; }
+.launch-meeting h3 { font-size: clamp(17px, 1.55vw, 22px); }
+.launch-trust {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 70px 4%;
+  border: 1px solid var(--at-ink);
+  border-radius: 17px;
+  background: var(--at-ink);
+  color: var(--at-bg);
+}
+.launch-trust::before {
+  content: '';
+  position: absolute;
+  top: -170px;
+  right: -70px;
+  z-index: -1;
+  width: 380px;
+  height: 380px;
+  border: 1px solid var(--at-accent);
+  border-radius: 50%;
+  opacity: .45;
+}
+.launch-trust::after {
+  content: '';
+  position: absolute;
+  top: -110px;
+  right: -10px;
+  z-index: -1;
+  width: 260px;
+  height: 260px;
+  border: 1px solid var(--at-accent);
+  border-radius: 50%;
+  opacity: .35;
+}
+html body.emora-atelier .launch-trust :is(h2, h3),
+.launch-trust .launch-eyebrow,
+.launch-trust header a,
+.launch-trust article p { color: var(--at-bg); }
+.launch-trust h2 em { color: var(--at-bg); text-decoration: underline; text-decoration-color: var(--at-accent); text-decoration-thickness: 2px; text-underline-offset: .13em; }
+.launch-trust header a { border-bottom: 1px solid var(--at-accent); padding-bottom: 5px; }
+.launch-trust article { border-top: 1px solid var(--at-accent); padding-top: 18px; }
+.launch-trust article p { opacity: .78; font-size: 12px; }
+
+.launch-faq { position: relative; }
+.launch-faq header { position: relative; isolation: isolate; }
+.launch-faq header::before {
+  content: '?';
+  position: absolute;
+  top: 0;
+  right: 10%;
+  z-index: -1;
+  color: var(--at-accent);
+  opacity: .17;
+  font: 400 clamp(170px, 22vw, 300px)/.7 'Instrument Serif', serif;
+  pointer-events: none;
+}
+.launch-faq h2 { font-size: clamp(42px, 4.6vw, 64px); }
+.launch-faq details { border-bottom: 1px solid var(--at-line); padding: 22px 0; }
+.launch-faq summary { font-size: clamp(13px, 1.15vw, 17px); font-weight: 500; }
+.launch-faq details p { max-width: 65ch; font-size: 12px; }
+
+/* The call to action is the final full-color beat. */
+.launch-closing {
+  min-height: 440px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-color: var(--at-accent);
+  background: var(--at-accent);
+  color: var(--at-on-accent);
+}
+.launch-closing::before {
+  content: '↗';
+  position: absolute;
+  left: -43px;
+  bottom: -130px;
+  z-index: -1;
+  color: var(--at-on-accent);
+  opacity: .12;
+  font: 400 clamp(270px, 30vw, 450px)/1 'Instrument Serif', serif;
+  pointer-events: none;
+}
+.launch-closing .launch-eyebrow,
+html body.emora-atelier .launch-closing h2,
+.launch-closing h2 em,
+.launch-closing > p:last-child { color: var(--at-on-accent); }
+.launch-closing h2 { max-width: 17ch; }
+.launch-closing h2 em { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .13em; }
+.launch-closing .launch-cta { border-color: var(--at-ink); background: var(--at-ink); color: var(--at-bg); box-shadow: 0 5px 0 var(--at-on-accent); }
+.launch-closing .launch-cta > span { background: var(--at-bg); color: var(--at-ink); }
+.launch-closing .launch-cta:hover { box-shadow: 0 8px 0 var(--at-on-accent); }
+.launch-closing-mark { color: var(--at-on-accent); }
+
+/* Motion begins when a chapter enters view; the underlying page stays complete. */
+.launch[data-motion=running] .launch-hero-copy,.launch[data-motion=running] .launch-scene{animation:none}
+.launch[data-motion=running] .launch-hero .launch-title-line>span{animation:kinetic-line-up .9s var(--kinetic-ease) both}
+.launch[data-motion=running] .launch-hero .launch-title-line:nth-of-type(2)>span{animation-delay:.14s}
+.launch[data-motion=running] .launch-hero .launch-title-line:nth-of-type(3)>span{animation-delay:.28s}
+.launch[data-motion=running] .launch-hero-copy :is(.launch-eyebrow,.launch-lead,.launch-actions,.launch-note){animation:kinetic-rise .8s var(--kinetic-ease) both}
+.launch[data-motion=running] .launch-hero-copy .launch-lead{animation-delay:.42s}
+.launch[data-motion=running] .launch-hero-copy .launch-actions{animation-delay:.55s}
+.launch[data-motion=running] .launch-hero-copy .launch-note{animation-delay:.64s}
+.launch[data-motion=running] .launch-scene.is-in-view .launch-window{animation:kinetic-product-in 1.05s var(--kinetic-ease) .2s both}
+.launch[data-motion=running] .launch-scene.is-in-view .launch-memory{animation:kinetic-card-top 1s var(--kinetic-ease) .45s both,launch-float 7s ease-in-out 1.6s infinite}
+.launch[data-motion=running] .launch-scene.is-in-view .launch-next{animation:kinetic-card-bottom 1s var(--kinetic-ease) .6s both,launch-float 8s ease-in-out 1.7s infinite reverse}
+.launch[data-motion=running] [data-kinetic].is-in-view{animation:none;opacity:1;transform:none;translate:0 0;scale:1}
+.launch[data-motion=running] .launch-capabilities.is-in-view{animation:kinetic-band .9s var(--kinetic-ease) both}
+.launch[data-motion=running] .launch-capabilities.is-in-view>:is(p,span,a){animation:kinetic-rise .7s var(--kinetic-ease) .2s both}
+.launch[data-motion=running] .launch-capabilities.is-in-view>span:nth-of-type(2){animation-delay:.3s}
+.launch[data-motion=running] .launch-capabilities.is-in-view>span:nth-of-type(3){animation-delay:.4s}
+.launch[data-motion=running] .launch-capabilities.is-in-view>span:nth-of-type(4){animation-delay:.5s}
+.launch[data-motion=running] [data-kinetic].is-in-view h2 .launch-title-line>span{animation:kinetic-line-left 1s var(--kinetic-ease) both}
+.launch[data-motion=running] [data-kinetic].is-in-view h2 .launch-title-line:nth-of-type(2)>span{animation-delay:.17s}
+.launch[data-motion=running] [data-kinetic].is-in-view h2 .launch-title-line:nth-of-type(3)>span{animation-delay:.34s}
+.launch[data-motion=running] .launch-reflect.is-in-view h2 .launch-title-line>span{animation-name:kinetic-line-right}
+.launch[data-motion=running] :is(.launch-story,.launch-feature,.launch-meeting,.launch-trust).is-in-view .launch-eyebrow{animation:kinetic-slide-left .8s var(--kinetic-ease) both}
+.launch[data-motion=running] .launch-story.is-in-view>div:first-of-type>p{animation:kinetic-rise .9s var(--kinetic-ease) .26s both}
+.launch[data-motion=running] .launch-thread-stage.is-in-view{animation:kinetic-stage .95s var(--kinetic-ease) both}
+.launch[data-motion=running] .launch-feature.is-in-view .launch-feature-copy>:is(p:not(.launch-eyebrow),a,small){animation:kinetic-slide-left .85s var(--kinetic-ease) .26s both}
+.launch[data-motion=running] :is(.launch-room,.launch-journal).is-in-view{animation:kinetic-art-right 1s var(--kinetic-ease) both}
+.launch[data-motion=running] .launch-reflect.is-in-view .launch-feature-copy>:is(p:not(.launch-eyebrow),a){animation-name:kinetic-slide-right}
+.launch[data-motion=running] .launch-reflect .launch-journal.is-in-view{animation-name:kinetic-art-left}
+.launch[data-motion=running] .launch-demo.is-in-view{animation:kinetic-stage 1s var(--kinetic-ease) both}
+.launch[data-motion=running] .launch-demo.is-in-view header>*{animation:kinetic-slide-left .85s var(--kinetic-ease) both}
+.launch[data-motion=running] .launch-demo.is-in-view header h2{animation-delay:.14s}
+.launch[data-motion=running] .launch-demo.is-in-view header>span{animation-delay:.27s}
+.launch[data-motion=running] .launch-demo.is-in-view .cinematic-demo-tabs{animation:kinetic-rise .8s var(--kinetic-ease) .28s both}
+.launch[data-motion=running] .launch-demo-panels.is-in-view{animation:kinetic-slide-right .95s var(--kinetic-ease) both}
+.launch[data-motion=running] .launch-demo-panels.is-in-view [role=tabpanel]:not([hidden]){animation:kinetic-slide-right .55s var(--kinetic-ease) both}
+.launch[data-motion=running] .launch-meeting.is-in-view>div>:is(p:not(.launch-eyebrow),a){animation:kinetic-slide-left .8s var(--kinetic-ease) .24s both}
+.launch[data-motion=running] .launch-meeting li.is-in-view{animation:kinetic-slide-right .8s var(--kinetic-ease) both}
+.launch[data-motion=running] .launch-trust.is-in-view header>a{animation:kinetic-slide-left .8s var(--kinetic-ease) .25s both}
+.launch[data-motion=running] .launch-trust article.is-in-view{animation:kinetic-rise .8s var(--kinetic-ease) both}
+.launch[data-motion=running] .launch-faq.is-in-view header{animation:kinetic-slide-left .9s var(--kinetic-ease) both}
+.launch[data-motion=running] .launch-faq details.is-in-view{animation:kinetic-slide-right .75s var(--kinetic-ease) both}
+.launch[data-motion=running] .launch-closing.is-in-view{animation:kinetic-color-stage 1s var(--kinetic-ease) both}
+.launch[data-motion=running] .launch-closing.is-in-view .launch-title-line>span{animation:kinetic-line-up 1s var(--kinetic-ease) both}
+.launch[data-motion=running] .launch-closing.is-in-view .launch-title-line:nth-of-type(2)>span{animation-delay:.17s}
+.launch[data-motion=running] .launch-closing.is-in-view>:is(.launch-eyebrow,.launch-cta,p:last-child){animation:kinetic-rise .8s var(--kinetic-ease) .35s both}
+.launch[data-motion=running] .launch-hero::before,
+.launch[data-motion=running] .launch-meeting.is-in-view::before{transform-origin:left;animation:kinetic-rule-in 1s var(--kinetic-ease) both}
+.launch[data-motion=running] .launch-capabilities.is-in-view::after{animation:kinetic-ring-in 1.2s var(--kinetic-ease) .1s both}
+.launch[data-motion=running] .launch-story.is-in-view::before{animation:kinetic-number-in 1.25s var(--kinetic-ease) both}
+.launch[data-motion=running] .launch-meeting li.is-in-view::before{animation:kinetic-node-in .6s var(--kinetic-ease) .2s both}
+.launch[data-motion=running] .launch-trust.is-in-view::before{animation:kinetic-ring-in 1.4s var(--kinetic-ease) both}
+.launch[data-motion=running] .launch-trust.is-in-view::after{animation:kinetic-ring-in 1.6s var(--kinetic-ease) .15s both}
+.launch[data-motion=running] .launch-faq.is-in-view header::before{animation:kinetic-question-in 1.1s var(--kinetic-ease) .1s both}
+.launch[data-motion=running] .launch-closing.is-in-view::before{animation:kinetic-arrow-in 1.2s var(--kinetic-ease) .25s both}
+.launch[data-motion=running] [data-kinetic].is-in-view:focus-within,
+.launch[data-motion=running] [data-kinetic].is-in-view:focus-within :is(.launch-title-line > span,a,button,summary){animation:none!important;opacity:1!important;translate:0 0!important;clip-path:none!important}
+.launch[data-motion=running] [data-kinetic] .is-in-view:focus-within{animation:none!important;opacity:1!important;translate:0 0!important;clip-path:none!important}
+.launch[data-motion=running] :is(.launch-meeting,.launch-faq):not(:focus-within){overflow-x:clip}
+
+@keyframes kinetic-line-up { from { opacity: 0; translate: 0 110%; rotate: 2deg; } to { opacity: 1; translate: 0 0; rotate: 0deg; } }
+@keyframes kinetic-line-left { from { opacity: .25; translate: -90px 0; } to { opacity: 1; translate: 0 0; } }
+@keyframes kinetic-line-right { from { opacity: .25; translate: 90px 0; } to { opacity: 1; translate: 0 0; } }
+@keyframes kinetic-rise { from { opacity: 0; translate: 0 26px; } to { opacity: 1; translate: 0 0; } }
+@keyframes kinetic-slide-left { from { opacity: 0; translate: -60px 0; } to { opacity: 1; translate: 0 0; } }
+@keyframes kinetic-slide-right { from { opacity: 0; translate: 60px 0; } to { opacity: 1; translate: 0 0; } }
+@keyframes kinetic-art-right { from { opacity: .2; translate: 85px 0; } to { opacity: 1; translate: 0 0; } }
+@keyframes kinetic-art-left { from { opacity: .2; translate: -85px 0; } to { opacity: 1; translate: 0 0; } }
+@keyframes kinetic-stage { from { opacity: .3; translate: 0 38px; scale: .975; } to { opacity: 1; translate: 0 0; scale: 1; } }
+@keyframes kinetic-color-stage { from { opacity: .55; clip-path: inset(0 100% 0 0); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
+@keyframes kinetic-band { from { opacity: .5; clip-path: inset(0 100% 0 0); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
+@keyframes kinetic-product-in { from { opacity: .2; translate: 105px 18px; rotate: 5deg; scale: .92; } to { opacity: 1; translate: 0 0; rotate: 0deg; scale: 1; } }
+@keyframes kinetic-card-top { from { opacity: 0; translate: 42px -55px; } to { opacity: 1; translate: 0 0; } }
+@keyframes kinetic-card-bottom { from { opacity: 0; translate: -50px 50px; } to { opacity: 1; translate: 0 0; } }
+@keyframes kinetic-rule-in { from { scale: 0 1; } to { scale: 1 1; } }
+@keyframes kinetic-ring-in { from { opacity: 0; translate: 70px -30px; scale: .85; } to { opacity: .35; translate: 0 0; scale: 1; } }
+@keyframes kinetic-number-in { from { opacity: 0; translate: 75px 0; rotate: 7deg; } to { opacity: .2; translate: 0 0; rotate: 0deg; } }
+@keyframes kinetic-node-in { from { opacity: 0; scale: .3; } to { opacity: 1; scale: 1; } }
+@keyframes kinetic-question-in { from { opacity: 0; translate: 0 60px; rotate: -12deg; } to { opacity: .17; translate: 0 0; rotate: 0deg; } }
+@keyframes kinetic-arrow-in { from { opacity: 0; translate: -70px 40px; rotate: -10deg; } to { opacity: .12; translate: 0 0; rotate: 0deg; } }
+
+@media (max-width: 1100px) {
+  .launch-capabilities { gap: 12px; }
+  .launch-capabilities b { font-size: 10px; }
+  .launch-feature h2 { font-size: clamp(35px, 4vw, 52px); }
+  .launch-demo::before { width: 45%; }
+}
+@media (max-width: 760px) {
+  .launch-hero::before { top: 20px; width: 56px; }
+  html body.emora-frontpage .launch-capabilities { margin: 0; padding: 25px; gap: 16px; }
+  .launch-capabilities p { grid-column: 1 / -1; font-size: 9px; }
+  .launch-capabilities > span { font-size: 24px; }
+  .launch-capabilities b { font-size: 12px; }
+  .launch-capabilities > a { grid-column: 1 / -1; justify-self: start; }
+  .launch-story { padding-top: 85px; }
+  .launch-story::before { top: 30px; font-size: 85px; }
+  .launch-feature h2 { font-size: clamp(34px, 7.2vw, 48px); }
+  .launch-talk .launch-feature-copy { border-left-width: 5px; }
+  .launch-reflect .launch-feature-copy { border-right-width: 5px; }
+  html body.emora-atelier .launch-demo { min-height: 0; border-top: 8px solid var(--at-accent); }
+  .launch-demo header h2 { font-size: clamp(34px, 7vw, 48px); }
+  .launch-meeting ol { padding-left: 20px; }
+  .launch-meeting li::before { left: -25px; }
+  .launch-trust { padding: 42px 28px; }
+  .launch-trust article { padding-top: 12px; }
+  .launch-faq header::before { right: 0; font-size: 180px; }
+  .launch-closing { min-height: 380px; }
+  .launch-closing-mark { display: none; }
+  @keyframes kinetic-line-left { from { opacity: .25; translate: -35px 0; } to { opacity: 1; translate: 0 0; } }
+  @keyframes kinetic-line-right { from { opacity: .25; translate: 35px 0; } to { opacity: 1; translate: 0 0; } }
+  @keyframes kinetic-slide-left { from { opacity: 0; translate: -30px 0; } to { opacity: 1; translate: 0 0; } }
+  @keyframes kinetic-slide-right { from { opacity: 0; translate: 30px 0; } to { opacity: 1; translate: 0 0; } }
+  @keyframes kinetic-art-right { from { opacity: .2; translate: 34px 0; } to { opacity: 1; translate: 0 0; } }
+  @keyframes kinetic-art-left { from { opacity: .2; translate: -34px 0; } to { opacity: 1; translate: 0 0; } }
+}
+@media (max-width: 360px) {
+  html body.emora-atelier .launch h1 { font-size: 40px; line-height: 1.06; }
+  .launch-hero { gap: 12px; padding-top: 42px; padding-bottom: 26px; }
+  .launch-hero-copy .launch-eyebrow { margin-bottom: 17px; }
+  .launch-hero .launch-lead { line-height: 1.65; }
+  .launch-hero .launch-actions { margin-top: 20px; }
+  .launch-hero .launch-note { margin-top: 14px; }
+  .launch-scene { padding-top: 14px; }
+  html body.emora-atelier .launch-window h2 { font-size: 33px; }
+  .launch-closing h2 { font-size: 39px; }
+  .launch-title-line { white-space: normal; }
+  html body.emora-frontpage .launch-capabilities { padding: 22px 17px; }
+  .launch-capabilities b { font-size: 10px; }
+  .launch-feature h2 { font-size: 33px; }
+  .launch-trust { padding-inline: 21px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .launch [data-kinetic],
+  .launch [data-kinetic] *,
+  .launch .launch-title-line > span,
+  .launch .launch-scene :is(.launch-window, .launch-memory, .launch-next) { animation: none !important; translate: 0 0 !important; scale: 1 !important; clip-path: none !important; }
+  .launch *::before, .launch *::after { animation: none !important; }
+}
+.launch[data-motion=paused] [data-kinetic],
+.launch[data-motion=paused] [data-kinetic] *,
+.launch[data-motion=paused] .launch-title-line > span,
+.launch[data-motion=paused] .launch-scene :is(.launch-window, .launch-memory, .launch-next) { animation: none !important; translate: 0 0 !important; scale: 1 !important; clip-path: none !important; }
+.launch[data-motion=paused] *::before, .launch[data-motion=paused] *::after { animation: none !important; }
+@media print {
+  .launch [data-kinetic], .launch [data-kinetic] *, .launch .launch-title-line > span, .launch *::before, .launch *::after { animation: none !important; translate: 0 0 !important; clip-path: none !important; }
+}

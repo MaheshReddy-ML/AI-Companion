@@ -1,0 +1,172 @@
+/* Keep search in navigation instead of floating over each page's content. */
+html body.emora-atelier .shared-workspace-rail .workspace-command-trigger--rail {
+  position: relative;
+  inset: auto;
+  z-index: auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 52px;
+  margin: 0 0 10px;
+  padding: 8px 9px;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  gap: 8px;
+  border: 1px solid var(--at-line);
+  border-radius: 9px;
+  background: var(--at-paper);
+  color: var(--at-ink);
+  box-shadow: none;
+  backdrop-filter: none;
+  transform: none;
+}
+
+html body.emora-atelier .shared-workspace-rail .workspace-command-trigger--rail:hover {
+  border-color: var(--at-accent);
+  background: var(--at-soft);
+  box-shadow: none;
+  transform: none;
+}
+
+.shared-workspace-rail .workspace-command-trigger--rail > svg {
+  width: 18px;
+  height: 18px;
+  stroke: var(--at-accent);
+}
+
+.shared-workspace-rail .workspace-command-trigger--rail .workspace-search-trigger-copy strong {
+  color: var(--at-ink);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.shared-workspace-rail .workspace-command-trigger--rail .workspace-search-trigger-copy small {
+  overflow: hidden;
+  color: var(--at-muted);
+  font-size: 8px;
+  text-overflow: ellipsis;
+}
+
+.shared-workspace-rail .workspace-command-trigger--rail > kbd {
+  padding: 4px;
+  color: var(--at-muted);
+}
+
+@media (min-width: 901px) {
+  html body.emora-atelier .rail-collapsed > .shared-workspace-rail .workspace-command-trigger--rail {
+    width: 48px;
+    min-width: 48px;
+    height: 48px;
+    min-height: 48px;
+    margin: 0 4px 12px;
+    padding: 0;
+    grid-template-columns: 1fr;
+    place-items: center;
+    border-radius: 12px;
+  }
+
+  .rail-collapsed .workspace-command-trigger--rail :is(.workspace-search-trigger-copy, kbd) {
+    display: none;
+  }
+}
+
+/* Full-screen routes keep search in their own navigation. */
+.workspace-search-top-action {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 7px 10px;
+  border: 1px solid var(--at-line);
+  border-radius: 8px;
+  background: var(--at-paper);
+  color: var(--at-ink);
+  font: 500 11px "Sora", sans-serif;
+  cursor: pointer;
+}
+
+.workspace-search-top-action:hover {
+  border-color: var(--at-accent);
+  color: var(--at-accent);
+}
+
+.workspace-search-top-action:focus-visible {
+  outline: 2px solid var(--at-accent);
+  outline-offset: 3px;
+}
+
+.workspace-search-top-action > svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.focus-nav .workspace-search-top-action {
+  border-color: rgba(237, 228, 211, .22);
+  background: rgba(237, 228, 211, .05);
+  color: #eee8dd;
+}
+
+.focus-nav .workspace-search-top-action:hover {
+  border-color: #c9ac91;
+  color: #f0bd9f;
+}
+
+.payment-nav .workspace-search-top-action {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 900px) {
+  html body.emora-system .workspace-command-trigger--rail {
+    display: none;
+  }
+
+  .focus-nav .workspace-search-top-action {
+    display: none;
+  }
+
+  body.emora-system:has([data-workspace-command-trigger]) .mobile-primary-nav {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    left: 12px;
+    right: 12px;
+    width: auto;
+    overflow: visible;
+  }
+
+  body.emora-system .mobile-primary-nav .workspace-command-trigger--mobile {
+    display: flex;
+    min-width: 0;
+    min-height: 50px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 4px 0;
+    border: 0;
+    background: transparent;
+    color: var(--at-muted);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .workspace-command-trigger--mobile > svg {
+    width: 21px;
+    height: 21px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+  }
+
+  body.emora-system .mobile-primary-nav .workspace-command-trigger--mobile:hover {
+    color: var(--at-accent);
+  }
+
+  body.emora-system .mobile-primary-nav .workspace-command-trigger--mobile:focus-visible {
+    outline: 2px solid var(--at-accent);
+    outline-offset: -3px;
+  }
+}

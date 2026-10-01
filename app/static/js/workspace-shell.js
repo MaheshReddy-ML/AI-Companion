@@ -235,27 +235,48 @@ function renderInsights(data) {
   const insightPlanName = document.getElementById("insights-plan-name");
   if (insightPlanName) insightPlanName.textContent = access.isAdmin ? "Administrator · Full Insights" : `${planName} Insights`;
 
+  const selectedDays = Number(data.days) || 30;
+  const savedSignals = (Number(data.messageCount) || 0) + (Number(data.arrivalCount) || 0);
+  const insightText = (id, value) => {
+    const element = document.getElementById(id);
+    if (element) element.textContent = value;
+  };
+  insightText("insights-active-days", String(Number(data.activeDays) || 0));
+  insightText("insights-saved-signals", String(savedSignals));
+  insightText("insights-goals-completed", String(Number(data.goalsCompleted) || 0));
+  insightText("insights-range-label", `Last ${selectedDays} days`);
+  insightText("insights-history-title", `Session activity · last ${selectedDays} days`);
+
   const timeline = document.getElementById("timeline-chart");
   if (timeline) {
-    const values = data.timeline || [];
-    const labels = values.map((item, index) => new Date(`${item.date}T00:00:00`).toLocaleDateString([], index === 0 ? { month: "short", day: "numeric" } : { day: "numeric" }));
-    const colors = [
-      "rgba(212,124,124,0.65)",
-      "rgba(107,143,212,0.75)",
-      "rgba(78,201,184,0.75)",
-      "rgba(95,201,143,0.75)",
-    ];
-
+    const values = Array.isArray(data.timeline) ? data.timeline : [];
+    // Keep every observation in the calculation while drawing a readable
+    // number of bars for longer periods.
+    const daysPerBar = selectedDays > 120 ? 30 : selectedDays > 45 ? 7 : 1;
+    const bars = [];
+    values.forEach((item, index) => {
+      const group = Math.floor(index / daysPerBar);
+      if (!bars[group]) bars[group] = { start: item.date, end: item.date, messages: 0, checkIns: 0, tones: [] };
+      const bar = bars[group];
+      bar.end = item.date;
+      bar.messages += Number(item.messages) || 0;
+      bar.checkIns += Number(item.checkIns) || 0;
+      if (Number.isFinite(item.tone)) bar.tones.push(item.tone);
+    });
+    const labelInterval = selectedDays <= 7 ? 3 : selectedDays <= 30 ? 7 : 3;
+    const formatDate = (value) => new Date(`${value}T00:00:00`).toLocaleDateString([], { month: "short", day: "numeric" });
+    const tickIndexes = bars.map((_, index) => index).filter((index) => index === 0 || index === bars.length - 1 || (index % labelInterval === 0 && index < bars.length - 2));
+    timeline.setAttribute("role", "list");
+    timeline.setAttribute("aria-label", `Conversation tone over the last ${selectedDays} days`);
     timeline.innerHTML = `
-      ${values
-        .map(
-          (item, index) => `
-            <div class="tc-bar" title="${item.messages} conversation message${item.messages === 1 ? "" : "s"}, ${item.checkIns || 0} arrival check-in${item.checkIns === 1 ? "" : "s"}" style="height:${Math.max(3, item.tone ?? ((item.checkIns || 0) * 18))}%;background:${colors[index % colors.length]}"></div>
-          `,
-        )
-        .join("")}
-      <div class="tc-labels">
-        ${labels.map((label) => `<div class="tc-label">${label}</div>`).join("")}
+      ${bars.map((bar) => {
+        const tone = bar.tones.length ? Math.round(bar.tones.reduce((sum, value) => sum + value, 0) / bar.tones.length) : null;
+        const period = bar.start === bar.end ? formatDate(bar.start) : `${formatDate(bar.start)}–${formatDate(bar.end)}`;
+        const description = `${period}: ${bar.messages} conversation message${bar.messages === 1 ? "" : "s"}, ${bar.checkIns} arrival check-in${bar.checkIns === 1 ? "" : "s"}${tone === null ? "; no conversation tone recorded" : `; average tone ${tone} of 100`}`;
+        return `<div class="tc-bar${tone === null ? " tc-bar-empty" : ""}" role="listitem" aria-label="${description}" title="${description}" style="height:${Math.max(3, tone || 0)}%;background:${tone === null ? "var(--at-line)" : "var(--at-accent)"}"></div>`;
+      }).join("")}
+      <div class="tc-labels" role="presentation" aria-hidden="true">
+        ${tickIndexes.map((index) => `<div class="tc-label">${formatDate(bars[index].start)}</div>`).join("")}
       </div>
     `;
   }
@@ -273,7 +294,7 @@ function renderInsights(data) {
     const cells = (data.timeline || []).map((item) => {
       const moments = (item.messages || 0) + (item.checkIns || 0);
       const level = Math.min(4, moments);
-      return `<div class="hmap-cell" title="${item.date}: ${moments} saved moment${moments === 1 ? "" : "s"}" style="background:${palette[level]}"></div>`;
+      return `<div class="hmap-cell" title="${item.date}: ${moments} saved signal${moments === 1 ? "" : "s"}" style="background:${palette[level]}"></div>`;
     });
 
     heatmap.innerHTML = cells.join("");
@@ -288,7 +309,7 @@ function renderInsights(data) {
         ({ day: label, tone }) => `
           <div class="wday">
             <div class="wday-label">${label}</div>
-            <div class="wday-bar" style="height:${Math.max(4, tone || 0)}px;background:rgba(78,201,184,0.75)"></div>
+            <div class="wday-bar${tone == null ? " wday-bar-empty" : ""}" style="height:${Math.max(4, tone || 0)}px;background:${tone == null ? "var(--at-line)" : "var(--at-accent)"}"></div>
           </div>
         `,
       )
@@ -300,8 +321,8 @@ function renderInsights(data) {
     cell.classList.toggle("selected", count > 0);
     cell.querySelector(".mood-cell-count").textContent = String(count);
   });
-  document.getElementById("insights-timeline-meta").textContent = `${(data.messageCount || 0) + (data.arrivalCount || 0)} saved moments`;
-  document.getElementById("insights-mood-meta").textContent = `Last ${data.days} days`;
+  document.getElementById("insights-timeline-meta").textContent = `${savedSignals} saved signals`;
+  document.getElementById("insights-mood-meta").textContent = `Last ${selectedDays} days`;
   document.getElementById("insights-activity-meta").textContent = `${data.activeDays || 0} active days · ${data.goalsCompleted || 0} goals completed`;
   const camera = data.camera || {};
   const cameraMeta = document.getElementById("camera-checkin-meta");
@@ -628,7 +649,7 @@ document.getElementById("insights-constellation")?.addEventListener("click", asy
     await populateInsights();
     document.getElementById("insight-range-picker")?.addEventListener("click", async (event) => {
       const button = event.target.closest("[data-insight-days]");
-      if (!button) return;
+      if (!button || button.dataset.locked === "true" || button.getAttribute("aria-disabled") === "true") return;
       document.querySelectorAll("[data-insight-days]").forEach((item) => {
         const active = item === button;
         item.classList.toggle("active", active);
@@ -644,7 +665,7 @@ document.getElementById("insights-constellation")?.addEventListener("click", asy
     });
     document.getElementById("insight-range-picker")?.addEventListener("keydown", (event) => {
       if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
-      const buttons = [...document.querySelectorAll("[data-insight-days]")].filter((button) => !button.disabled);
+      const buttons = [...document.querySelectorAll("[data-insight-days]")].filter((button) => !button.disabled && button.dataset.locked !== "true" && button.getAttribute("aria-disabled") !== "true");
       const current = event.target.closest("[data-insight-days]");
       if (!current || !buttons.length) return;
       event.preventDefault();
@@ -661,7 +682,7 @@ document.getElementById("insights-constellation")?.addEventListener("click", asy
           item.setAttribute("aria-pressed", String(active));
         });
         const count = cell.querySelector(".mood-cell-count")?.textContent || "0";
-        document.getElementById("insights-notice")?.replaceChildren(`${cell.querySelector("p")?.textContent || "This"} appeared in ${count} saved check-in${count === "1" ? "" : "s"} for the selected range.`);
+        document.getElementById("insights-notice")?.replaceChildren(`${cell.querySelector("p")?.textContent || "This"} appeared in ${count} saved signal${count === "1" ? "" : "s"} for the selected range.`);
       });
     });
   } catch {

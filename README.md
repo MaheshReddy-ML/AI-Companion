@@ -264,28 +264,9 @@ Open **[http://127.0.0.1:8000](http://127.0.0.1:8000)** and create an account.
 
 ```bash
 python3 scripts/tts_setup.py --warmup
-python3 scripts/benchmark_tts.py
 ```
 
-### Benchmark a local chat candidate
-
-Run the configured model first, then explicitly compare another compatible MLX
-checkpoint only when you are ready for its download and memory cost:
-
-```bash
-../.venv/bin/python scripts/benchmark_chat.py
-../.venv/bin/python scripts/benchmark_chat.py --model <mlx-model-id> --output CHAT_BENCHMARK_candidate.json
-```
-
-The report separates the first request (which includes model loading) from
-warm requests and records peak process RSS, visible response throughput, and
-behavior outputs for casual, celebratory, explanatory, and goodbye scenarios.
-It does not claim tokenizer-level tokens/sec because that MLX-LM API does not
-provide those timings.
-
-Use an isolated virtual environment and the platform-specific requirements file for dependency installation.
-
-Qwen3-TTS through MLX-Audio is the primary local runtime on Apple Silicon. Kokoro remains an automatic fallback. See [VOICE_PIPELINE_README.md](VOICE_PIPELINE_README.md) for streaming behavior, voices, pronunciation controls, and benchmarks.
+Qwen3-TTS through MLX-Audio is the primary local runtime on Apple Silicon. Kokoro remains an automatic fallback. See [VOICE_PIPELINE_README.md](VOICE_PIPELINE_README.md) for streaming behavior, voices, pronunciation controls.
 
 ### Local Qwen chat (Apple Silicon)
 
@@ -441,10 +422,8 @@ For deployment, follow the complete [production guide](docs/PRODUCTION_DEPLOYMEN
 
 | Resource | What it covers |
 | --- | --- |
-| [Voice pipeline](VOICE_PIPELINE_README.md) | Qwen3-TTS/MLX setup, Kokoro fallback, streaming, pronunciation, and benchmarks. |
+| [Voice pipeline](VOICE_PIPELINE_README.md) | Qwen3-TTS/MLX setup, Kokoro fallback, streaming and pronunciation. |
 | [Production deployment](docs/PRODUCTION_DEPLOYMENT.md) | Environment, security, MongoDB, operations, and deployment checklist. |
-| [Companion upgrade report](COMPANION_UPGRADE_IMPLEMENTED_2026-07-15.txt) | Selective memory, emotion engine, dynamic dashboard, and relationship work. |
-| [TTS upgrade report](TTS_UPGRADE_IMPLEMENTED_2026-07-15.txt) | Local streaming voice upgrade record. |
 
 ## Contributing
 
@@ -452,18 +431,11 @@ The best contribution is one that protects the companion experience: keep change
 
 ## Licensing
 
-Project-authored source code and documentation are licensed under the
-[MIT License](LICENSE), copyright © 2026 Mahesh Reddy. Keep the copyright and
-license notice when copying or redistributing them.
+Project-authored source code and documentation are licensed under the [MIT License](LICENSE).
+Bundled third-party media, model weights, and assets retain their own terms.
 
-Project-owned logos, branding, character designs, artwork, audio, and other
-non-code media remain all rights reserved unless a separate license says
-otherwise. The MIT grant does not cover third-party material. Bundled fonts,
-animations, voice-detection assets, and other third-party files retain the
-licenses and notices alongside them.
-
-Model weights and hosted model artifacts—including Qwen, MLX community
-conversions, and Kokoro—and companion/VRM assets not created by this project
-remain subject to their respective terms. Review those terms before
-redistribution or production deployment. No third-party trademark ownership
-is claimed.
+Third-party packages retain their own licenses. Model weights and hosted model
+artifacts—including Qwen, MLX community conversions, Kokoro, and companion/VRM
+assets not created by this project—remain subject to their respective license
+terms and acceptable-use requirements. Review those terms before redistribution
+or production deployment. No third-party trademark ownership is claimed.

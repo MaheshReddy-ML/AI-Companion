@@ -254,7 +254,7 @@ function renderPosts() {
               ${isOwner ? `
                 <button class="post-action post-action-button" type="button" data-edit-post-id="${escapeHtml(postId)}">Edit</button>
                 <button class="post-action post-action-button" type="button" data-delete-post-id="${escapeHtml(postId)}">Delete</button>
-              ` : `<button class="post-action post-action-button" type="button" data-report-post-id="${escapeHtml(postId)}">Report privately</button><button class="post-action post-action-button" type="button" data-mute-post-id="${escapeHtml(postId)}">Mute reflection</button><button class="post-action post-action-button" type="button" data-block-post-id="${escapeHtml(postId)}">Block anonymous author</button>`}
+              ` : `<details class="post-safety-menu"><summary>Safety options</summary><div><button class="post-action post-action-button" type="button" data-report-post-id="${escapeHtml(postId)}">Report privately</button><button class="post-action post-action-button" type="button" data-mute-post-id="${escapeHtml(postId)}">Mute reflection</button><button class="post-action post-action-button" type="button" data-block-post-id="${escapeHtml(postId)}">Block anonymous author</button></div></details>`}
               ${isOwner && moderationStatus !== "visible" ? `<span class="post-action">${moderationStatus === "appeal_requested" ? "Appeal requested" : "In review"}</span>${moderationStatus !== "appeal_requested" ? `<button class="post-action post-action-button" type="button" data-appeal-post-id="${escapeHtml(postId)}">Appeal review</button>` : ""}` : ""}
             </div>
             <span class="community-pill">No profile attached</span>

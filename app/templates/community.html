@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 
 {% block body_class %}app-body editorial-workspace editorial-community{% endblock %}
+{% block design_extra %}<link rel="stylesheet" href="/static/css/workspace-route-finish.css?v=20260930-a" />{% endblock %}
 
 {% block content %}
 <div class="app-layout app-section-layout workspace-unified-layout">
@@ -163,7 +164,7 @@
 
 <dialog class="community-report-dialog" id="community-report-dialog" aria-labelledby="community-report-title">
   <form method="dialog" id="community-report-form">
-    <button class="community-report-close" value="cancel" type="submit" aria-label="Close report dialog">×</button>
+    <button class="community-report-close" value="cancel" type="submit" formnovalidate aria-label="Close report dialog">×</button>
     <p class="community-kicker">PRIVATE SAFETY NOTE</p>
     <h2 class="serif" id="community-report-title">What should we review?</h2>
     <p>Your report is private. The author will not see who sent it.</p>
@@ -174,7 +175,7 @@
       <label><input type="radio" name="reason" value="personal_information" /> Personal information</label>
       <label><input type="radio" name="reason" value="other" /> Something else</label>
     </fieldset>
-    <div class="community-report-actions"><button class="btn btn-ghost" value="cancel" type="submit">Cancel</button><button class="btn btn-primary" id="community-report-submit" type="submit" value="submit">Send privately</button></div>
+    <div class="community-report-actions"><button class="btn btn-ghost" value="cancel" type="submit" formnovalidate>Cancel</button><button class="btn btn-primary" id="community-report-submit" type="submit" value="submit">Send privately</button></div>
   </form>
 </dialog>
 {% endblock %}

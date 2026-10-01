@@ -1,21 +1,30 @@
 {% extends "base.html" %}
 {% block body_class %}app-body studio-body editorial-workspace editorial-goals{% endblock %}
+{% block design_extra %}<link rel="stylesheet" href="/static/css/workspace-edges-a.css?v=20260930-goals-help-v1">{% endblock %}
 {% block content %}
 <div class="workspace-unified-layout">
   {% include "_workspace_rail.html" %}
   <main class="studio-shell unified-workspace-main">
     <section class="studio-intro goals-intro">
-      <p class="eyebrow">GENTLE GOALS</p>
-      <h1 class="serif">Small steps.<br><em>Real life.</em></h1>
-      <p>Make the next step small enough to start. Your goals are a compass, not a scorecard.</p>
-      <div class="studio-stat"><span>Choose one goal as today’s Tiny Thing</span><i></i><span>Progress stays private and pressure-free</span></div>
+      <div class="goals-intro-copy">
+        <p class="eyebrow">GENTLE GOALS <span aria-hidden="true">/ 01</span></p>
+        <h1 class="serif">Small steps.<br><em>Real life.</em></h1>
+        <p>Make the next step small enough to start. Your goals are a compass, not a scorecard.</p>
+        <div class="studio-stat"><span>Choose one goal as today’s Tiny Thing</span><i></i><span>Progress stays private and pressure-free</span></div>
+      </div>
+      <aside class="goals-orientation" aria-label="A note on making progress">
+        <span>THE PRACTICE</span>
+        <strong class="serif">A direction you can return to.</strong>
+        <p>There is room for a pause, a changed mind, and a smaller next step.</p>
+        <a href="#goal-path">See your path <span aria-hidden="true">↗</span></a>
+      </aside>
     </section>
-    <div class="journal-layout">
+    <div class="journal-layout" id="goal-path">
       <section class="journal-editor goal-editor">
         <div class="editor-header"><span>ADD A GOAL</span><span>Start small</span></div>
         <form id="goal-form">
-          <input id="goal-title" maxlength="160" placeholder="What would you like to move forward?" required/>
-          <textarea id="goal-note" rows="7" maxlength="500" placeholder="Why does it matter to you? This is optional, but it can help on a hard day."></textarea>
+          <div class="goal-field"><label for="goal-title">One direction</label><input id="goal-title" maxlength="160" placeholder="Give this step a name" required/></div>
+          <div class="goal-field"><label for="goal-note">What makes it matter? <span>Optional</span></label><textarea id="goal-note" rows="7" maxlength="500" placeholder="A sentence is enough. You can always change this later."></textarea></div>
           <div class="editor-footer"><span id="goal-editor-status">Progress is personal</span><div><button class="btn btn-ghost" id="goal-cancel-edit" type="button" hidden>Cancel</button> <button class="btn btn-primary" id="goal-submit" type="submit">Add to my path</button></div></div>
         </form>
       </section>
@@ -28,4 +37,4 @@
   </main>
 </div>
 {% endblock %}
-{% block scripts %}<script type="module" src="/static/js/personal.js"></script>{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/personal.js?v=20260930-goals-path"></script>{% endblock %}

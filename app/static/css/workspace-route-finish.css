@@ -1,0 +1,182 @@
+/* Route-level finishing touches for the signed-in editorial workspace. */
+
+/* A private reflection should read like a considered note, with safety controls
+   available without turning every post into a toolbar. */
+.editorial-community .community-post-list { gap: 14px; }
+html body.emora-atelier.editorial-community .post-card {
+  grid-template-columns: 24px minmax(0, 1fr);
+  column-gap: 14px;
+  padding: clamp(22px, 2.6vw, 32px) !important;
+  border: 1px solid var(--at-line) !important;
+  border-left: 3px solid var(--at-accent) !important;
+  border-radius: 8px !important;
+  background: var(--at-paper) !important;
+}
+.editorial-community .post-header { min-width: 0; margin-bottom: 16px; flex-direction: row; align-items: center; gap: 10px; }
+.editorial-community .post-author { min-width: 0; }
+.editorial-community .post-author-name { display: block; color: var(--at-ink); font-size: 13px; font-weight: 600; }
+.editorial-community .post-author span { display: block; margin-top: 3px; color: var(--at-muted); font-size: 10px; }
+.editorial-community .post-body { margin-bottom: 20px; font-size: clamp(20px, 2vw, 29px); line-height: 1.35; overflow-wrap: anywhere; }
+.editorial-community .post-footer { gap: 12px; padding-top: 15px; }
+.editorial-community .post-actions { gap: 8px; }
+.editorial-community .post-action-button,
+.editorial-community .post-safety-menu summary {
+  min-height: 36px;
+  padding: 8px 11px;
+  border: 1px solid var(--at-line);
+  border-radius: 4px;
+  background: var(--at-bg);
+  color: var(--at-ink);
+  font: 500 10px/1.4 Sora, sans-serif;
+  text-decoration: none;
+}
+.editorial-community .post-action-button:hover:not(:disabled),
+.editorial-community .post-safety-menu summary:hover {
+  color: var(--at-accent);
+  border-color: var(--at-accent);
+  transform: none;
+}
+.editorial-community .post-safety-menu { min-width: 0; }
+.editorial-community .post-safety-menu summary { display: flex; align-items: center; gap: 8px; cursor: pointer; list-style: none; }
+.editorial-community .post-safety-menu summary:focus-visible { outline: 2px solid var(--at-accent); outline-offset: 3px; }
+.editorial-community .post-safety-menu summary::-webkit-details-marker { display: none; }
+.editorial-community .post-safety-menu summary::after { content: "⌄"; color: var(--at-accent); font-size: 14px; }
+.editorial-community .post-safety-menu[open] { flex-basis: 100%; }
+.editorial-community .post-safety-menu[open] summary { width: fit-content; }
+.editorial-community .post-safety-menu > div { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; padding: 11px; border: 1px solid var(--at-line); background: var(--at-bg); }
+.editorial-community .community-pill { padding: 0; color: var(--at-muted); font-size: 9px; }
+
+/* Keep the journal paper inset from the viewport edge on phone widths. */
+@media (max-width: 700px) {
+  html body.emora-atelier.editorial-journal .journal-layout { padding-inline: 16px; }
+  html body.emora-atelier.editorial-journal .journal-editor { border-radius: 8px !important; }
+  html body.emora-atelier.editorial-journal .editor-header { gap: 8px; padding-inline: 2px; font-size: 9px; white-space: nowrap; }
+  html body.emora-atelier.editorial-journal #journal-title { font-size: 25px; }
+  .editorial-journal .studio-mode-switcher { width: calc(100% - 32px); max-width: 420px; }
+  html body.emora-atelier.editorial-community .post-card { grid-template-columns: 16px minmax(0, 1fr); column-gap: 8px; padding: 20px !important; }
+  .editorial-community .post-footer { align-items: flex-start; }
+  .editorial-community .post-actions { width: 100%; }
+}
+
+/* The social workspace keeps its visual quiet while making small account text
+   readable and empty states feel deliberate. */
+.together-page .together-presence-card { border-radius: 8px; }
+.together-page .together-presence-card small,
+.together-page .together-panel > header > span,
+.together-page .together-overview article p,
+.together-page .together-state { font-size: 11px; line-height: 1.5; }
+.together-page .together-presence-card p,
+.together-page .together-invite-panel > p,
+.together-page .together-empty,
+.together-page .together-empty-card p,
+.together-page .together-safety p { font-size: 12px; line-height: 1.65; }
+.together-page .together-invite-panel label,
+.together-page .together-invite-panel input,
+.together-page .together-invite-panel button { font-size: 12px; }
+.together-page .together-empty-card { padding: clamp(30px, 4vw, 52px); border-top: 3px solid var(--at-accent) !important; }
+.together-page .together-empty-card h3 { color: var(--at-ink); font-size: clamp(27px, 3vw, 37px); }
+.together-page .together-empty-card p { max-width: 44ch; color: var(--at-muted); }
+.together-page .together-request-item,
+.together-page .together-outgoing-item { min-width: 0; }
+.together-page .together-request-item :is(strong, small),
+.together-page .together-outgoing-item :is(strong, small) { overflow-wrap: anywhere; }
+@media (max-width: 620px) {
+  .together-page .together-hero { padding-block: 36px 28px; }
+  .together-page .together-overview article { min-width: 0; flex-direction: column; gap: 2px; }
+  .together-page .together-overview article p { max-width: none; font-size: 10px; }
+  .together-page .together-presence-card { padding: 20px; }
+}
+
+/* Place the promise first and the orbit second. The previous DOM order made
+   the first mobile viewport mostly decorative space. */
+html body.emora-atelier[data-product-page="focus-together"] .focus-world { background: var(--at-bg) !important; }
+html body.emora-atelier[data-product-page="focus-together"] .focus-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(280px, .9fr);
+  gap: clamp(22px, 4vw, 64px);
+  min-height: 570px;
+  padding: clamp(38px, 5vw, 72px);
+  align-items: center;
+}
+body[data-product-page="focus-together"] .focus-hero-copy { grid-column: 1; grid-row: 1; min-width: 0; }
+body[data-product-page="focus-together"] .focus-hero-orbit { grid-column: 2; grid-row: 1; width: min(30vw, 360px); justify-self: center; border-radius: 50% !important; }
+body[data-product-page="focus-together"] .focus-hero-orbit span { border-color: var(--at-line); color: var(--at-accent); }
+html body.emora-atelier[data-product-page="focus-together"] .focus-hero h1 {
+  max-width: 720px;
+  color: var(--at-ink);
+  font-size: clamp(58px, 6.15vw, 90px);
+  line-height: .93;
+  letter-spacing: -.045em;
+}
+html body.emora-atelier[data-product-page="focus-together"] .focus-hero h1 em,
+html body.emora-atelier[data-product-page="focus-together"] .focus-room-section h2 em { color: var(--at-accent); }
+html body.emora-atelier[data-product-page="focus-together"] .focus-kicker,
+html body.emora-atelier[data-product-page="focus-together"] .focus-privacy-line span::before { color: var(--at-accent); }
+body[data-product-page="focus-together"] .focus-hero-copy > p:not(.focus-kicker) { max-width: 54ch; margin-top: 28px; color: var(--at-muted); font-size: 13px; line-height: 1.7; }
+body[data-product-page="focus-together"] .focus-privacy-line { margin-top: 28px; gap: 8px 18px; color: var(--at-muted); font-size: 10px; }
+body[data-product-page="focus-together"] .focus-access-seal { right: clamp(28px, 5vw, 72px); bottom: 32px; min-width: 145px; padding: 12px 14px; border-top: 2px solid var(--at-accent); border-radius: 4px; }
+body[data-product-page="focus-together"]:has(.focus-room-workspace[data-locked="true"]) #focus-access-label { display: none; }
+body[data-product-page="focus-together"] .focus-plan-link { display: none; padding-top: 5px; color: var(--at-accent); font: 500 11px Sora, sans-serif; text-decoration: underline; text-underline-offset: 3px; }
+body[data-product-page="focus-together"]:has(.focus-room-workspace[data-locked="true"]) .focus-plan-link { display: inline; }
+body[data-product-page="focus-together"] .focus-room-section { padding-block: clamp(70px, 8vw, 112px); }
+body[data-product-page="focus-together"] .focus-room-workspace { margin-top: 52px; }
+body[data-product-page="focus-together"] .focus-room-workspace[data-locked="true"] { opacity: .78; filter: none; }
+body[data-product-page="focus-together"] .focus-room-workspace[data-locked="true"]::before {
+  position: absolute;
+  z-index: 2;
+  top: 10px;
+  right: 10px;
+  padding: 7px 10px;
+  border: 1px solid var(--at-line);
+  border-radius: 3px;
+  background: var(--at-bg);
+  color: var(--at-accent);
+  content: "PRO PREVIEW";
+  font: 500 9px JetBrains Mono, monospace;
+  letter-spacing: .12em;
+  pointer-events: none;
+}
+body[data-product-page="focus-together"] .focus-room-workspace { position: relative; }
+body[data-product-page="focus-together"] :is(.focus-create-card label > span,.focus-create-card legend,.focus-join-card > label,.focus-live-card > small,.focus-card-title small,.focus-room-code > span) { font-size: 10px; line-height: 1.4; }
+body[data-product-page="focus-together"] :is(.focus-join-card > p,.focus-live-card > p,.focus-principles p) { font-size: 12px; line-height: 1.7; }
+body[data-product-page="focus-together"] .focus-presets button { font-size: 11px; }
+body[data-product-page="focus-together"] .focus-presets button small { font-size: 9px; }
+body[data-product-page="focus-together"] .focus-primary { background: var(--at-accent); color: var(--at-on-accent); }
+body[data-product-page="focus-together"] .focus-room-section h2 { font-size: clamp(48px, 5.5vw, 78px); }
+@media (max-width: 760px) {
+  html body.emora-atelier[data-product-page="focus-together"] .focus-hero { grid-template-columns: minmax(0, 1fr); gap: 26px; min-height: 0; padding: 34px 24px 30px; }
+  body[data-product-page="focus-together"] .focus-hero-copy { grid-column: 1; grid-row: 1; }
+  body[data-product-page="focus-together"] .focus-hero-orbit { grid-column: 1; grid-row: 2; width: min(58vw, 230px); margin: 0 auto; }
+  body[data-product-page="focus-together"] .focus-access-seal { position: static; grid-column: 1; grid-row: 3; justify-self: start; padding: 10px 12px; }
+  html body.emora-atelier[data-product-page="focus-together"] .focus-hero h1 { font-size: clamp(46px, 12.5vw, 66px); }
+  body[data-product-page="focus-together"] .focus-hero-copy > p:not(.focus-kicker) { margin-top: 20px; }
+  body[data-product-page="focus-together"] .focus-privacy-line { margin-top: 20px; }
+  body[data-product-page="focus-together"] .focus-room-section { padding-block: 65px; }
+  body[data-product-page="focus-together"] .focus-room-workspace { margin-top: 35px; }
+}
+@media (max-width: 390px) {
+  html body.emora-atelier[data-product-page="focus-together"] .focus-hero { padding-inline: 20px; }
+  body[data-product-page="focus-together"] .focus-hero-orbit { width: 185px; }
+  body[data-product-page="focus-together"] .focus-privacy-line { font-size: 9px; }
+  body[data-product-page="focus-together"] .focus-create-card,
+  body[data-product-page="focus-together"] .focus-join-card,
+  body[data-product-page="focus-together"] .focus-live-card { padding: 24px 18px; }
+}
+
+/* Profile navigation must expose all settings, including the last item, at
+   phone width. Preset portraits must stay inside their selected cards. */
+#account-settings .avatar-card-media { width: 100%; max-width: 100%; margin: 0; }
+#account-settings .avatar-card-copy { min-width: 0; padding: 8px 0 0; }
+#account-settings .avatar-card-copy strong { display: block; margin-top: 0; overflow-wrap: anywhere; }
+@media (max-width: 700px) {
+  #account-settings .profile-category-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0 0 25px; padding: 0; overflow: visible; }
+  #account-settings .profile-category-nav > a { min-width: 0; min-height: 51px; flex: none; padding: 10px; gap: 7px; line-height: 1.3; overflow-wrap: anywhere; }
+  #account-settings .profile-category-nav > a span { display: inline; flex: 0 0 auto; color: var(--at-accent); font: 10px JetBrains Mono, monospace; }
+  #account-settings .profile-category-nav > a b { display: none; }
+  #account-settings .profile-category-nav > a:last-of-type { grid-column: 1 / -1; }
+}
+
+/* The billing help control was an empty circle because its visible text was
+   hidden by the theme-toggle icon rule. */
+.payment-body [data-emora-concierge-open]::before { content: "?"; display: block; color: var(--at-ink); font: 600 17px Sora, sans-serif; }
+.payment-body [data-emora-concierge-open]:hover::before { color: var(--at-accent); }

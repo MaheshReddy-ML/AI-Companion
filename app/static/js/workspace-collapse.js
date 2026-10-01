@@ -9,12 +9,25 @@ if (rail && layout && !layout.classList.contains('chat-route-layout')) {
   const tooltip=document.createElement('div');tooltip.className='workspace-rail-tooltip';tooltip.hidden=true;tooltip.setAttribute('aria-hidden','true');document.body.append(tooltip);
   function hideTooltip(){tooltip.hidden=true;}
   function showTooltip(item){if(!layout.classList.contains('rail-collapsed'))return;tooltip.textContent=item.getAttribute('aria-label')||item.title;const box=item.getBoundingClientRect();tooltip.style.left=`${rail.getBoundingClientRect().right+10}px`;tooltip.hidden=false;tooltip.style.top=`${Math.max(8,Math.min(innerHeight-tooltip.offsetHeight-8,box.top+(box.height-tooltip.offsetHeight)/2))}px`;}
-  rail.querySelectorAll('nav a, nav button, .workspace-person').forEach(item=>{item.addEventListener('mouseenter',()=>showTooltip(item));item.addEventListener('mouseleave',hideTooltip);item.addEventListener('focus',()=>showTooltip(item));item.addEventListener('blur',hideTooltip);item.addEventListener('click',hideTooltip);});
+  rail.querySelectorAll('nav a, nav button, .workspace-person, .workspace-command-trigger--rail').forEach(item=>{item.addEventListener('mouseenter',()=>showTooltip(item));item.addEventListener('mouseleave',hideTooltip);item.addEventListener('focus',()=>showTooltip(item));item.addEventListener('blur',hideTooltip);item.addEventListener('click',hideTooltip);});
   rail.querySelector('.workspace-rail-scroll')?.addEventListener('scroll',hideTooltip,{passive:true});
   document.addEventListener('keydown',event=>{if(event.key==='Escape')hideTooltip();});
   window.addEventListener('resize',hideTooltip);
   const media=matchMedia('(min-width:901px)');
   let collapsed=false;try{collapsed=localStorage.getItem('emora:sidebar-collapsed')==='true';}catch{}
-  function render(){hideTooltip();const active=media.matches&&collapsed;layout.classList.toggle('rail-collapsed',active);button.setAttribute('aria-expanded',String(!active));button.setAttribute('aria-label',active?'Expand sidebar':'Collapse sidebar');button.title=button.getAttribute('aria-label');}
-  button.addEventListener('click',()=>{collapsed=!collapsed;try{localStorage.setItem('emora:sidebar-collapsed',String(collapsed));}catch{}render();});media.addEventListener('change',render);render();
+  let revealTimer;
+  function render(animate=false){
+    hideTooltip();
+    const active=media.matches&&collapsed;
+    layout.classList.toggle('rail-collapsed',active);
+    if(revealTimer)clearTimeout(revealTimer);
+    layout.classList.toggle('rail-revealing',active&&animate);
+    if(active&&animate)revealTimer=setTimeout(()=>layout.classList.remove('rail-revealing'),1300);
+    button.setAttribute('aria-expanded',String(!active));
+    button.setAttribute('aria-label',active?'Expand sidebar':'Collapse sidebar');
+    button.title=button.getAttribute('aria-label');
+  }
+  button.addEventListener('click',()=>{collapsed=!collapsed;try{localStorage.setItem('emora:sidebar-collapsed',String(collapsed));}catch{}render(collapsed);});
+  media.addEventListener('change',()=>render());
+  render();
 }

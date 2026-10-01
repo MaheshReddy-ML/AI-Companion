@@ -53,6 +53,8 @@
   <link rel="stylesheet" href="/static/css/workspace-collapse.css?v=20260911-refined" />
   <link rel="stylesheet" href="/static/css/product-brand.css?v=20260911" />
   {% block design_extra %}{% endblock %}
+  {% if page_title in ['Dashboard', 'Chat with Emora', 'Emora Sessions', 'Insights', 'Community', 'Together', 'Profile', 'Focus Together', 'Journal', 'Goals', 'Help Center', 'Research', 'Notifications', 'Emora Plans'] %}<link rel="stylesheet" href="/static/css/workspace-search-placement.css?v=20260929" />{% endif %}
+  <link rel="stylesheet" href="/static/css/workspace-rail-motion.css?v=20260930" />
 </head>
 <body {% block body_attributes %}{% endblock %} class="emora-atelier {% block body_class %}{% endblock %}{% if page_title in ['AI Companion', 'Dashboard', 'Chat with Emora', 'Emora Sessions', 'Insights', 'Community', 'Together', 'Profile', 'Focus Together', 'Journal', 'Goals', 'Help Center', 'Research', 'Notifications', 'Emora Plans', 'Login', 'Register', 'Forgot Password', 'Verify OTP', 'Reset Password', 'Trust Center', 'Service Status', 'Changelog', 'Offline', 'UI State Lab'] %} emora-system{% endif %}" data-page-title="{{ page_title }}" data-product-page="{{ request.url.path.strip('/') or 'home' }}">
   {% block content %}{% endblock %}
@@ -71,11 +73,6 @@
   </dialog>
   {% endif %}
   {% if page_title in ['Dashboard', 'Chat with Emora', 'Emora Sessions', 'Insights', 'Community', 'Together', 'Profile', 'Focus Together', 'Journal', 'Goals', 'Help Center', 'Research', 'Notifications', 'Emora Plans'] %}
-  <button class="workspace-command-trigger" id="workspace-command-trigger" type="button" aria-label="Search chats, journal entries, goals, moments, and memories">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4 4"></path></svg>
-    <span class="workspace-search-trigger-copy"><strong>Search your space</strong><small>Chats, journal, goals and more</small></span>
-    <kbd><span class="workspace-command-modifier">⌘</span>K</kbd>
-  </button>
   <dialog class="workspace-command-dialog" id="workspace-command-dialog" aria-labelledby="workspace-command-title">
     <div class="workspace-command-card">
       <header><div><span>PRIVATE ACCOUNT SEARCH</span><h2 id="workspace-command-title">Search your Emora space</h2></div><button type="button" data-command-close aria-label="Close search">×</button></header>
@@ -157,6 +154,6 @@
   {% if page_title in ['Dashboard', 'Chat with Emora', 'Emora Sessions', 'Insights', 'Community', 'Together', 'Profile', 'Focus Together', 'Journal', 'Goals', 'Help Center', 'Research', 'Notifications', 'Emora Plans'] %}<script type="module" src="/static/js/workspace-tools.js?v=20260828-sessions-v1"></script>{% endif %}
   {% block scripts %}{% endblock %}
 <script type="module" src="/static/js/state-cues.js?v=20260910"></script>
-<script type="module" src="/static/js/workspace-collapse.js?v=20260911-refined"></script>
+<script type="module" src="/static/js/workspace-collapse.js?v=20260930-motion"></script>
 </body>
 </html>

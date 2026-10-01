@@ -1,0 +1,174 @@
+/* Small, distinct gestures for the desktop icon rail. Expanded navigation stays still. */
+@media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
+  .rail-collapsed .shared-workspace-rail nav > a[href="/dashboard"] { --rail-gesture: rail-home; --rail-delay: 70ms; }
+  .rail-collapsed .shared-workspace-rail nav > a[href="/your-emora"] { --rail-gesture: rail-spark; --rail-delay: 105ms; }
+  .rail-collapsed .shared-workspace-rail nav > a[href^="/chat"] { --rail-gesture: rail-chat; --rail-delay: 140ms; }
+  .rail-collapsed .shared-workspace-rail nav > a[href="/sessions"] { --rail-gesture: rail-sessions; --rail-delay: 175ms; }
+  .rail-collapsed .shared-workspace-rail nav > a[href="/play"] { --rail-gesture: rail-play; --rail-delay: 210ms; }
+  .rail-collapsed .shared-workspace-rail nav > a[href="/focus-together"] { --rail-gesture: rail-clock; --rail-delay: 245ms; }
+  .rail-collapsed .shared-workspace-rail nav > a[href="/insights"] { --rail-gesture: rail-insights; --rail-delay: 280ms; }
+  .rail-collapsed .shared-workspace-rail nav > a[href="/journal"] { --rail-gesture: rail-journal; --rail-delay: 315ms; }
+  .rail-collapsed .shared-workspace-rail nav > a[href="/goals"] { --rail-gesture: rail-goals; --rail-delay: 350ms; }
+  .rail-collapsed .shared-workspace-rail nav > a[href="/together"] { --rail-gesture: rail-together; --rail-delay: 385ms; }
+  .rail-collapsed .shared-workspace-rail nav > a[href="/community"] { --rail-gesture: rail-community; --rail-delay: 420ms; }
+  .rail-collapsed .shared-workspace-rail nav > a[href="/notifications"] { --rail-gesture: rail-bell; --rail-delay: 455ms; }
+  .rail-collapsed .shared-workspace-rail nav > a[href="/research"] { --rail-gesture: rail-research; --rail-delay: 490ms; }
+  .rail-collapsed .shared-workspace-rail nav > a[href="/help"] { --rail-gesture: rail-help; --rail-delay: 525ms; }
+  .rail-collapsed .shared-workspace-rail nav > button[data-emora-concierge-open] { --rail-gesture: rail-concierge; --rail-delay: 560ms; }
+
+  body:not([data-emora-motion="reduced"]) .rail-collapsed.rail-revealing .shared-workspace-rail nav > :is(a, button) > i {
+    transform-origin: center;
+    animation: var(--rail-gesture, rail-home) 680ms cubic-bezier(.22, 1, .36, 1) both,
+      rail-icon-appear 380ms ease-out both;
+    animation-delay: var(--rail-delay, 0ms);
+  }
+
+  /* The icon itself repeats its own gesture on pointer or keyboard focus. */
+  body:not([data-emora-motion="reduced"]) .rail-collapsed .shared-workspace-rail nav > :is(a, button):is(:hover, :focus-visible) > i > svg {
+    transform-origin: center;
+    animation: var(--rail-gesture, rail-home) 680ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+
+  body:not([data-emora-motion="reduced"]) .rail-collapsed .shared-workspace-rail nav > :is(a, button):is(:hover, :focus-visible) > i {
+    color: var(--at-accent) !important;
+  }
+
+  body:not([data-emora-motion="reduced"]) .rail-collapsed.rail-revealing .shared-workspace-rail .workspace-logo > span {
+    transform-origin: center;
+    animation: rail-brand 760ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+
+  body:not([data-emora-motion="reduced"]) .rail-collapsed .shared-workspace-rail .workspace-logo:is(:hover, :focus-visible) > span > img {
+    animation: rail-brand 760ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+
+  body:not([data-emora-motion="reduced"]) .rail-collapsed.rail-revealing .shared-workspace-rail .workspace-command-trigger--rail > svg {
+    transform-origin: center;
+    animation: rail-search 730ms cubic-bezier(.22, 1, .36, 1) 40ms both;
+  }
+
+  body:not([data-emora-motion="reduced"]) .rail-collapsed .shared-workspace-rail .workspace-command-trigger--rail:is(:hover, :focus-visible) > svg {
+    animation: rail-search 730ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+
+  body:not([data-emora-motion="reduced"]) .rail-collapsed.rail-revealing .shared-workspace-rail .workspace-person [data-session-avatar] {
+    transform-origin: center;
+    animation: rail-profile 700ms cubic-bezier(.22, 1, .36, 1) 500ms both;
+  }
+
+  body:not([data-emora-motion="reduced"]) .rail-collapsed .shared-workspace-rail .workspace-person:is(:hover, :focus-visible) [data-session-avatar] {
+    animation: rail-profile 700ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+}
+
+@keyframes rail-icon-appear { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rail-brand {
+  0% { transform: rotate(-14deg) scale(.68); }
+  52% { transform: rotate(6deg) scale(1.1); }
+  76% { transform: rotate(-3deg) scale(.97); }
+  100% { transform: rotate(0) scale(1); }
+}
+@keyframes rail-search {
+  0% { transform: translate(-3px, -3px) rotate(-24deg) scale(.76); }
+  55% { transform: translate(2px, 1px) rotate(8deg) scale(1.13); }
+  78% { transform: translate(-1px, 0) rotate(-3deg) scale(.97); }
+  100% { transform: none; }
+}
+@keyframes rail-home {
+  0% { transform: translateY(-7px) scale(.8); }
+  55% { transform: translateY(2px) scale(1.08); }
+  76% { transform: translateY(-1px) scale(.98); }
+  100% { transform: none; }
+}
+@keyframes rail-spark {
+  0% { transform: rotate(-65deg) scale(.45); }
+  58% { transform: rotate(17deg) scale(1.22); }
+  79% { transform: rotate(-8deg) scale(.94); }
+  100% { transform: none; }
+}
+@keyframes rail-chat {
+  0% { transform: translateY(6px) scale(.65); }
+  52% { transform: translateY(-2px) scale(1.12); }
+  75% { transform: translateY(1px) scale(.96); }
+  100% { transform: none; }
+}
+@keyframes rail-sessions {
+  0% { transform: rotate(70deg) scale(.6); }
+  62% { transform: rotate(-13deg) scale(1.12); }
+  82% { transform: rotate(5deg) scale(.96); }
+  100% { transform: none; }
+}
+@keyframes rail-play {
+  0% { transform: rotate(-45deg) scale(.62); }
+  54% { transform: rotate(8deg) scale(1.16); }
+  78% { transform: rotate(-3deg) scale(.96); }
+  100% { transform: none; }
+}
+@keyframes rail-clock {
+  0% { transform: rotate(-32deg) scale(.84); }
+  48% { transform: rotate(15deg) scale(1.07); }
+  71% { transform: rotate(-7deg); }
+  88% { transform: rotate(3deg); }
+  100% { transform: none; }
+}
+@keyframes rail-insights {
+  0% { transform: translate(-5px, 5px) scale(.75); }
+  56% { transform: translate(2px, -3px) scale(1.12); }
+  79% { transform: translate(-1px, 1px) scale(.98); }
+  100% { transform: none; }
+}
+@keyframes rail-journal {
+  0% { transform: perspective(80px) rotateY(-68deg) scale(.82); }
+  61% { transform: perspective(80px) rotateY(13deg) scale(1.04); }
+  81% { transform: perspective(80px) rotateY(-5deg); }
+  100% { transform: none; }
+}
+@keyframes rail-goals {
+  0% { transform: scale(.45); }
+  52% { transform: scale(1.24); }
+  74% { transform: scale(.9); }
+  100% { transform: scale(1); }
+}
+@keyframes rail-together {
+  0% { transform: rotate(-18deg) scaleX(.55); }
+  57% { transform: rotate(6deg) scaleX(1.2); }
+  79% { transform: rotate(-2deg) scaleX(.96); }
+  100% { transform: none; }
+}
+@keyframes rail-community {
+  0% { transform: translateX(-5px) scale(.67); }
+  55% { transform: translateX(3px) scale(1.13); }
+  78% { transform: translateX(-1px) scale(.97); }
+  100% { transform: none; }
+}
+@keyframes rail-bell {
+  0% { transform: rotate(-23deg) scale(.87); }
+  38% { transform: rotate(17deg) scale(1.09); }
+  62% { transform: rotate(-11deg); }
+  82% { transform: rotate(5deg); }
+  100% { transform: none; }
+}
+@keyframes rail-research {
+  0% { transform: perspective(80px) rotateY(65deg) scale(.8); }
+  60% { transform: perspective(80px) rotateY(-14deg) scale(1.07); }
+  81% { transform: perspective(80px) rotateY(5deg); }
+  100% { transform: none; }
+}
+@keyframes rail-help {
+  0% { transform: translateY(5px) rotate(-15deg) scale(.77); }
+  57% { transform: translateY(-3px) rotate(7deg) scale(1.1); }
+  80% { transform: translateY(1px) rotate(-3deg) scale(.98); }
+  100% { transform: none; }
+}
+@keyframes rail-concierge {
+  0% { transform: translate(-5px, 5px) rotate(-11deg) scale(.77); }
+  60% { transform: translate(2px, -2px) rotate(4deg) scale(1.1); }
+  81% { transform: translate(-1px, 1px) scale(.97); }
+  100% { transform: none; }
+}
+@keyframes rail-profile {
+  0% { transform: scale(.65) rotate(-10deg); }
+  60% { transform: scale(1.12) rotate(4deg); }
+  80% { transform: scale(.97) rotate(-2deg); }
+  100% { transform: none; }
+}

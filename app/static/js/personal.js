@@ -2,6 +2,11 @@ import { apiRequest, ensureSession, escapeHtml, getStoredUser, initChrome, showS
 
 const page = window.location.pathname;
 const isJournal = page === "/journal";
+if (!isJournal) {
+  document.querySelector('.goals-orientation a[href="#goal-path"]')?.addEventListener("click", () => {
+    document.querySelector('.studio-mode-switcher [data-studio-mode="archive"]')?.click();
+  });
+}
 const list = document.getElementById(isJournal ? "journal-list" : "goal-list");
 const status = document.getElementById(isJournal ? "journal-status" : "goal-status");
 let journalEntries = [];

@@ -3,6 +3,7 @@
 {% block head_extra %}
   <link rel="stylesheet" href="/static/css/payment.css?v=20260911-emora-brand-logo" />
 {% endblock %}
+{% block design_extra %}<link rel="stylesheet" href="/static/css/workspace-route-finish.css?v=20260930-a" />{% endblock %}
 
 {% block body_class %}payment-body{% endblock %}
 
@@ -15,6 +16,7 @@
     </a>
     <div class="payment-nav-actions">
       <span class="payment-secure-label"><i aria-hidden="true"></i> Checkout preview</span>
+      <button class="workspace-search-top-action" id="workspace-command-trigger" data-workspace-command-trigger type="button" aria-label="Search your space"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4 4"></path></svg><span>Search</span></button>
       <button class="payment-theme-toggle" type="button" data-theme-toggle aria-label="Switch color theme">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.03-.9-.1-1.34A7 7 0 0 1 13.34 3.1C12.9 3.03 12.46 3 12 3Z"/></svg>
         <span>Theme</span>

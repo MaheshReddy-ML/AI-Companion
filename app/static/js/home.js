@@ -81,7 +81,7 @@ document.querySelectorAll('[data-arrival-style]').forEach(button => {
     document.querySelectorAll('[data-arrival-style]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
     const reply=document.getElementById('arrival-reply');reply.textContent=arrivalReplies[button.dataset.arrivalStyle];
     document.querySelector('[data-preview-index]').textContent=`0${Object.keys(arrivalReplies).indexOf(button.dataset.arrivalStyle)+1} / 03`;
-    if(!matchMedia('(prefers-reduced-motion: reduce)').matches && document.querySelector('.launch')?.dataset.motion !== 'paused') reply.animate([{opacity:.35,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:280,easing:'ease-out'});
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches && document.querySelector('.launch')?.dataset.motion !== 'paused') reply.animate([{opacity:.15,transform:'translateX(18px)'},{opacity:1,transform:'none'}],{duration:420,easing:'cubic-bezier(.19,1,.22,1)'});
   });
 });
 
@@ -123,7 +123,7 @@ function renderVoicePhase(animate = true) {
   voicePreview.querySelectorAll('.launch-voice-steps>span').forEach((step, index) => step.classList.toggle('is-current', index === voicePhase));
   voiceAnimations.splice(0).forEach(animation => animation.cancel());
   if (animate && !motionPaused && !reducedMotion.matches) {
-    voiceAnimations.push(line.animate([{opacity:.15,transform:'translateY(6px)'},{opacity:1,transform:'none'}], {duration:450,easing:'cubic-bezier(.22,1,.36,1)'}));
+    voiceAnimations.push(line.animate([{opacity:.15,transform:'translateX(22px)'},{opacity:1,transform:'none'}], {duration:550,easing:'cubic-bezier(.19,1,.22,1)'}));
   }
 }
 function scheduleVoicePhase() {
@@ -171,10 +171,10 @@ if ('IntersectionObserver' in window) {
       if (entry.target === voicePreview) { voiceVisible = entry.isIntersecting; scheduleVoicePhase(); }
     });
   }, {threshold:.12});
-  document.querySelectorAll('.launch-scene, .launch-room').forEach(element => motionObserver.observe(element));
+  document.querySelectorAll('.launch-scene, .launch-room, .launch-journal, .launch-thread-stage, .launch-demo-panels, .launch-meeting li, .launch-trust article, .launch-faq details, [data-kinetic]').forEach(element => motionObserver.observe(element));
 } else {
   voiceVisible = true;
-  document.querySelectorAll('.launch-scene, .launch-room').forEach(element => element.classList.add('is-in-view'));
+  document.querySelectorAll('.launch-scene, .launch-room, .launch-journal, .launch-thread-stage, .launch-demo-panels, .launch-meeting li, .launch-trust article, .launch-faq details, [data-kinetic]').forEach(element => element.classList.add('is-in-view'));
 }
 window.addEventListener('pagehide', () => clearTimeout(voiceTimer));
 window.addEventListener('pageshow', syncLandingMotion);

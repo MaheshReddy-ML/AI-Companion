@@ -13,10 +13,6 @@ python3 scripts/tts_setup.py --warmup
 
 The default `TTS_QWEN_MODEL` is the 6-bit MLX Qwen3 1.7B CustomVoice model, selected for the M-series unified-memory budget. It is downloaded locally on the first warm-up; no cloud API is used. On Apple Silicon, MLX is the primary acceleration path. Set `TTS_ENGINE=kokoro` only when intentionally forcing the lightweight fallback.
 
-```bash
-python3 scripts/benchmark_tts.py
-```
-
 If `espeak-ng` is missing, install it for Kokoro's English G2P support:
 
 ```bash
@@ -93,7 +89,6 @@ The middleware parses markup before Kokoro generation and preserves natural paci
 ## Production Notes
 
 - Run `python3 scripts/tts_setup.py --warmup` during deployment to download/warm the model and cache one sample per character.
-- Run `python3 scripts/benchmark_tts.py` on the target Mac. It records model startup, first-synthesis and cache latency, peak process RSS, WAV health, pronunciation cases, and a repeatable listening rubric in `TTS_BENCHMARK.json`.
 - Keep `kokoro`, `misaki[en]`, and `espeak-ng` available as the local fallback path; use `brew install espeak-ng` if it is missing.
 - Keep voice IDs stable in saved character profiles so long-running conversations remain recognizable.
 - The frontend sends the full `brain` and `speech` payload to `/api/voices/speak`; do not strip that metadata at proxies.

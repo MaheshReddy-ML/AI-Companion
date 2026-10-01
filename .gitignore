@@ -69,25 +69,12 @@ node_modules/
 .parcel-cache/
 coverage/
 
-# Local academic deliverables and verification reports are not published.
-*.pdf
-*.ppt
-*.pptx
-*.keynote
-*.tex
-*.bib
-*.aux
-*.bbl
-*.blg
-*.fdb_latexmk
-*.fls
-*.synctex.gz
-/figures/
-/tmp/
-/uploads/
-/*BENCHMARK*.json
-/FINAL_REVIEW_NOTES.txt
-/todo.txt
+# Source checkout working notes and generated QA artifacts
 /docs/*
 !/docs/COMPONENT_CONTRACT.md
 !/docs/PRODUCTION_DEPLOYMENT.md
+*BENCHMARK*.json
+/scripts/*-qa.cjs
+/scripts/mission-qa-fixture.py
+/scripts/benchmark_*.py
+/scripts/evaluate_conversation.py

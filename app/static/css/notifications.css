@@ -59,6 +59,138 @@
 .light .notification-body{--notice-ink:#21302d;--notice-muted:#667671;--notice-line:rgba(36,67,60,.12);background:radial-gradient(circle at 86% 0,rgba(109,132,212,.11),transparent 31%),#f4f2eb}.light .notification-toolbar{background:rgba(244,242,235,.9)}.light .notification-summary span,.light .notification-card{background:rgba(255,255,255,.7)}.light .notification-summary strong,.light .notification-card h2{color:#21302d}.light .notification-card.is-unread{background:linear-gradient(115deg,rgba(232,250,244,.95),rgba(242,244,255,.85))}.light .notification-filters button{color:#52645f}.light .notification-empty{background:rgba(255,255,255,.5)}.light .notification-live-note{border-color:rgba(60,110,98,.14);background:linear-gradient(135deg,rgba(255,255,255,.93),rgba(242,245,252,.94));box-shadow:0 24px 55px rgba(43,67,61,.13)}.light .notification-live-note h2{color:#21302d}.light .notification-live-note>p{color:#687873}
 @keyframes noticeSpin{to{transform:rotate(360deg)}}@keyframes noticeFloat{50%{transform:translateY(-9px) rotate(-2deg)}}@keyframes noticeTwinkle{50%{opacity:.28;transform:scale(.72) rotate(35deg)}}@keyframes noticeArrive{from{opacity:0;transform:translateY(14px)}}@keyframes noticePulse{50%{transform:scale(1.08);box-shadow:0 0 24px color-mix(in srgb,var(--card-accent) 30%,transparent)}}@keyframes noticeBurst{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}30%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--tx)),calc(-50% + var(--ty))) scale(1.6) rotate(160deg)}}@keyframes noticePresence{70%{box-shadow:0 0 0 7px rgba(142,224,201,0)}}@keyframes noticeLiveSweep{0%,70%{transform:translateX(0)}100%{transform:translateX(440%)}}@keyframes noticeCardGlow{0%,72%{transform:translateX(-110%)}100%{transform:translateX(110%)}}@keyframes noticeMarkerBreathe{50%{transform:scale(1.07);filter:drop-shadow(0 7px 12px rgba(86,196,173,.3))}}
 @media(max-width:900px){.notification-shell{min-width:0;padding:24px 18px calc(105px + env(safe-area-inset-bottom))}.notification-hero{grid-template-columns:1fr;gap:24px;min-height:auto;padding:18px 0 38px}.notification-live-stage{min-height:350px}.notification-companion{display:block;top:-25px;right:-10px;width:245px;opacity:.58}.notification-live-note{width:min(100%,520px);margin:auto 0 0}.notification-toolbar{top:0;margin:0 -4px;padding-inline:4px}.notification-card{grid-template-columns:44px minmax(0,1fr)}.notification-marker{width:42px;height:42px}.notification-marker img{width:32px;height:32px}.notification-actions{grid-column:2;justify-content:flex-start}.notification-summary{margin-top:22px}}
-@media(max-width:620px){.notification-shell{padding-inline:14px}.notification-hero h1{font-size:clamp(46px,15vw,60px)}.notification-hero-copy>p:not(.eyebrow){font-size:14px}.notification-live-stage{min-height:330px}.notification-companion{top:-8px;right:-42px;width:210px;opacity:.42}.notification-live-note{min-height:250px;padding:20px 18px 17px;border-radius:19px}.notification-live-note h2{max-width:285px;font-size:27px}.notification-live-note>p{max-width:310px}.notification-live-progress{right:15px;bottom:16px}.notification-toolbar{align-items:flex-start;flex-direction:column;padding-block:13px}.notification-filters{width:calc(100vw - 28px);padding-bottom:2px}.notification-filters button,.notification-toolbar>button{min-height:44px}.notification-toolbar>button{align-self:flex-end}.notification-card{padding:17px 13px;gap:12px;border-radius:16px}.notification-copy{min-width:0}.notification-copy h2{overflow-wrap:anywhere;font-size:17px}.notification-copy p{font-size:12px}.notification-actions{width:100%;flex-wrap:wrap}.notification-actions :is(a,button){min-height:44px}.notification-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.notification-summary span{min-width:0;justify-content:center;padding:8px 6px;text-align:center}.notification-summary strong{font-size:20px}}
+@media(max-width:620px){.notification-shell{padding-inline:14px}.notification-hero h1{font-size:clamp(46px,15vw,60px)}.notification-hero-copy>p:not(.eyebrow){font-size:14px}.notification-live-stage{min-height:330px}.notification-companion{top:-8px;right:-42px;width:210px;opacity:.42}.notification-live-note{min-height:250px;padding:20px 18px 17px;border-radius:19px}.notification-live-note h2{max-width:285px;font-size:27px}.notification-live-note>p{max-width:310px}.notification-live-progress{right:15px;bottom:16px}.notification-toolbar{align-items:flex-start;flex-direction:column;padding-block:13px}.notification-filters{width:100%;flex-wrap:wrap;overflow-x:visible;padding-bottom:2px}.notification-filters button,.notification-toolbar>button{min-height:44px}.notification-toolbar>button{align-self:flex-end}.notification-card{padding:17px 13px;gap:12px;border-radius:16px}.notification-copy{min-width:0}.notification-copy h2{overflow-wrap:anywhere;font-size:17px}.notification-copy p{font-size:12px}.notification-actions{width:100%;flex-wrap:wrap}.notification-actions :is(a,button){min-height:44px}.notification-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.notification-summary span{min-width:0;justify-content:center;padding:8px 6px;text-align:center}.notification-summary strong{font-size:20px}}
 @media(max-width:390px){.notification-shell{padding-inline:11px}.notification-hero h1{font-size:45px}.notification-summary{grid-template-columns:1fr 1fr}.notification-summary span:last-child{grid-column:1/-1}.notification-live-actions{align-items:stretch;flex-direction:column}.notification-live-actions :is(a,button){width:100%;min-height:46px}.notification-live-progress{display:none}.notification-card{grid-template-columns:38px minmax(0,1fr)}.notification-marker{width:38px;height:38px;border-radius:12px}.notification-marker img{width:29px;height:29px}.notification-actions{grid-column:1/-1}.notification-actions :is(a,button){flex:1}.notification-actions .notification-dismiss{flex:0 0 44px;width:44px}.notification-status{padding-left:3px}}
 @media(prefers-reduced-motion:reduce){.notification-logo-wrap,.notification-orbit,.spark,.notification-live-note::after,.notification-live-presence span,.notification-card,.notification-card::after,.notification-marker img,.notification-card.is-celebration .notification-marker,.notification-empty img,.notification-celebration i{animation:none!important}.notification-card,.notification-live-note{transition:none}}
+
+/* The shared editorial theme removes the note's padding and keeps several old
+   dark-surface text colors. Keep the inbox legible on its actual theme surface. */
+html body.emora-atelier[data-product-page=notifications] .notification-live-note {
+  width:100%; min-height:0; margin:18px 0 0; padding:22px!important;
+  overflow:visible; border:1px solid var(--at-line)!important;
+  border-left:3px solid var(--at-accent)!important; border-radius:4px!important;
+  background:var(--at-bg)!important; box-shadow:none!important; backdrop-filter:none;
+}
+html body.emora-atelier[data-product-page=notifications] .notification-live-note::before,
+html body.emora-atelier[data-product-page=notifications] .notification-live-note::after { display:none; }
+html body.emora-atelier[data-product-page=notifications] .notification-live-presence {
+  margin-bottom:19px; color:var(--at-muted); font-size:10px; letter-spacing:.1em;
+}
+html body.emora-atelier[data-product-page=notifications] .notification-live-presence span {
+  flex:none; background:var(--at-accent); box-shadow:none;
+}
+html body.emora-atelier[data-product-page=notifications] .notification-live-note>small {
+  color:var(--at-accent); font-size:10px;
+}
+html body.emora-atelier[data-product-page=notifications] .notification-live-note h2 {
+  max-width:none; margin:8px 0 10px; font-size:clamp(27px,2.5vw,36px);
+  line-height:1.08; overflow-wrap:anywhere;
+}
+html body.emora-atelier[data-product-page=notifications] .notification-live-note>p {
+  min-height:0; color:var(--at-muted); font-size:13px; line-height:1.55;
+  overflow-wrap:anywhere;
+}
+html body.emora-atelier[data-product-page=notifications] .notification-live-actions {
+  flex-wrap:wrap; margin-top:20px;
+}
+html body.emora-atelier[data-product-page=notifications] .notification-live-actions :is(a,button) {
+  min-height:42px; padding:9px 13px; border:1px solid var(--at-line);
+  border-radius:4px; background:transparent; color:var(--at-ink);
+  font-size:11px; font-weight:600;
+}
+html body.emora-atelier[data-product-page=notifications] .notification-live-actions a {
+  border-color:var(--at-accent); background:var(--at-accent); color:#fff;
+}
+html body.emora-atelier[data-product-page=notifications] .notification-live-actions button span { color:var(--at-accent); }
+html body.emora-atelier[data-product-page=notifications] .notification-live-progress {
+  position:static; justify-content:flex-end; max-width:100%; flex-wrap:wrap;
+  margin-top:16px;
+}
+html body.emora-atelier[data-product-page=notifications] .notification-live-progress i { background:var(--at-line); }
+html body.emora-atelier[data-product-page=notifications] .notification-live-progress i.active { background:var(--at-accent); }
+
+html body.emora-atelier[data-product-page=notifications] .notification-list {
+  gap:29px; overflow:visible; border:0; border-radius:0; background:none;
+}
+html body.emora-atelier[data-product-page=notifications] .notification-group>h2 {
+  margin:0 0 13px; color:var(--at-muted); font-size:11px; letter-spacing:.12em;
+}
+html body.emora-atelier[data-product-page=notifications] .notification-group>div { gap:12px; }
+html body.emora-atelier[data-product-page=notifications] .notification-card {
+  grid-template-columns:52px minmax(0,1fr); align-items:start; gap:14px 18px;
+  padding:23px!important; border-radius:5px!important; opacity:1;
+}
+html body.emora-atelier[data-product-page=notifications] .notification-card.is-unread::after { display:none; }
+html body.emora-atelier[data-product-page=notifications] .notification-marker { align-self:start; }
+html body.emora-atelier[data-product-page=notifications] .notification-copy { min-width:0; }
+html body.emora-atelier[data-product-page=notifications] .notification-meta { flex-wrap:wrap; gap:5px 12px; }
+html body.emora-atelier[data-product-page=notifications] .notification-meta small { color:var(--at-accent); font-size:10px; }
+html body.emora-atelier[data-product-page=notifications] .notification-meta time { color:var(--at-muted); font-size:11px; }
+html body.emora-atelier[data-product-page=notifications] .notification-copy h2 {
+  margin:8px 0; color:var(--at-ink); font:400 clamp(24px,2.4vw,31px)/1.15 "Instrument Serif",serif;
+  overflow-wrap:anywhere;
+}
+html body.emora-atelier[data-product-page=notifications] .notification-copy p {
+  max-width:760px; color:var(--at-muted); font-size:13px; line-height:1.55;
+  overflow-wrap:anywhere;
+}
+html body.emora-atelier[data-product-page=notifications] .notification-actions {
+  grid-column:2; justify-content:flex-start; flex-wrap:wrap; gap:8px;
+}
+html body.emora-atelier[data-product-page=notifications] .notification-actions :is(a,button) {
+  min-height:42px; padding:9px 12px; border:1px solid var(--at-line);
+  border-radius:4px; background:transparent; color:var(--at-ink);
+  font-size:11px; font-weight:600;
+}
+html body.emora-atelier[data-product-page=notifications] .notification-actions a {
+  border-color:var(--at-accent); background:var(--at-accent); color:#fff;
+}
+html body.emora-atelier[data-product-page=notifications] .notification-actions .notification-dismiss {
+  width:42px; padding:0; color:var(--at-muted); font-size:20px;
+}
+html body.emora-atelier[data-product-page=notifications] .notification-actions :is(a,button):hover {
+  border-color:var(--at-accent); color:var(--at-accent);
+}
+html body.emora-atelier[data-product-page=notifications] .notification-actions a:hover { color:#fff; }
+html body.emora-atelier[data-product-page=notifications] .notification-why { color:var(--at-muted); font-size:11px; }
+html body.emora-atelier[data-product-page=notifications] .notification-why summary { min-height:24px; }
+html.dark body.emora-atelier[data-product-page=notifications] :is(.notification-live-actions a,.notification-actions a),
+html.dark body.emora-atelier[data-product-page=notifications] .notification-actions a:hover { color:#202e36; }
+
+@media(max-width:620px) {
+  html body.emora-atelier[data-product-page=notifications] .notification-live-note { padding:18px!important; }
+  html body.emora-atelier[data-product-page=notifications] .notification-live-note h2 { font-size:30px; }
+  html body.emora-atelier[data-product-page=notifications] .notification-card {
+    grid-template-columns:42px minmax(0,1fr); padding:18px!important; gap:10px 13px;
+  }
+  html body.emora-atelier[data-product-page=notifications] .notification-copy h2 { font-size:24px; }
+  html body.emora-atelier[data-product-page=notifications] .notification-actions { grid-column:1/-1; }
+}
+@media(max-width:390px) {
+  html body.emora-atelier[data-product-page=notifications] .notification-hero { gap:16px; }
+  html body.emora-atelier[data-product-page=notifications] .notification-summary { margin-top:15px; }
+  html body.emora-atelier[data-product-page=notifications] .notification-live-stage { padding:16px; }
+  html body.emora-atelier[data-product-page=notifications] .inbox-letter-heading { padding-bottom:12px; }
+  html body.emora-atelier[data-product-page=notifications] .notification-live-note {
+    margin-top:12px; padding:16px!important;
+  }
+  html body.emora-atelier[data-product-page=notifications] .notification-live-presence { margin-bottom:11px; }
+  html body.emora-atelier[data-product-page=notifications] .notification-live-note h2 { font-size:27px; }
+  html body.emora-atelier[data-product-page=notifications] .notification-live-note>p { font-size:12px; line-height:1.5; }
+  html body.emora-atelier[data-product-page=notifications] .notification-live-actions { margin-top:14px; }
+  html body.emora-atelier[data-product-page=notifications] .notification-live-actions {
+    display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:stretch;
+  }
+  html body.emora-atelier[data-product-page=notifications] .notification-live-actions :is(a,button) {
+    width:100%; min-width:0; padding:8px; font-size:10px;
+  }
+  html body.emora-atelier[data-product-page=notifications] .notification-actions {
+    display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px; width:100%;
+  }
+  html body.emora-atelier[data-product-page=notifications] .notification-actions :is(a,button) {
+    width:100%; min-width:0; white-space:normal; text-align:center;
+  }
+  html body.emora-atelier[data-product-page=notifications] .notification-actions .notification-dismiss {
+    grid-column:3; grid-row:1; width:44px;
+  }
+}

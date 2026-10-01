@@ -1,154 +1,97 @@
 {% extends "base.html" %}
 
 {% block body_class %}app-body editorial-workspace editorial-insights{% endblock %}
+{% block design_extra %}<link rel="stylesheet" href="/static/css/insights-report.css?v=20260929-report-v2">{% endblock %}
 
 {% block content %}
 <div class="app-layout app-section-layout workspace-unified-layout">
   {% include "_workspace_rail.html" %}
 
-  <main class="main-content">
-    <div class="insights-header">
+  <main class="main-content insights-report">
+    <header class="insights-header insights-cover">
       <div class="insights-heading-copy">
-        <div class="insights-plan-mark"><span aria-hidden="true">✦</span><div><small>YOUR PRIVATE REFLECTION SPACE</small><strong id="insights-plan-name">Emora Insights</strong></div></div>
-        <h1 class="serif">Your days, in perspective.</h1>
-        <p>Understand your patterns—week by week, conversation by conversation.</p>
+        <div class="insights-plan-mark"><span aria-hidden="true">✳</span><div><small>PRIVATE FIELD NOTES / EMORA</small><strong id="insights-plan-name">Emora Insights</strong></div></div>
+        <h1>Find the shape of <em>your days.</em></h1>
+        <p>A considered view of the conversations, check-ins, and moments you chose to keep. Your own pace is the measure.</p>
+        <div class="insights-cover-assurance"><span aria-hidden="true">●</span> ONLY YOUR SAVED ACTIVITY <i aria-hidden="true"></i> PRIVATE TO YOUR SPACE</div>
       </div>
-      <div class="date-range-pills" id="insight-range-picker" role="radiogroup" aria-label="Insight period">
-        <button class="drp" type="button" role="radio" aria-checked="false" tabindex="-1" data-insight-days="7">7D</button>
-        <button class="drp active" type="button" role="radio" aria-checked="true" tabindex="0" data-insight-days="30">30D</button>
-        <button class="drp" type="button" role="radio" aria-checked="false" tabindex="-1" data-insight-days="90" data-entitlement="look_back" data-plan-label="Plus">3M</button>
-        <button class="drp" type="button" role="radio" aria-checked="false" tabindex="-1" data-insight-days="365" data-entitlement="advanced_insights" data-plan-label="Pro">All time</button>
+      <div class="insights-cover-control">
+        <span class="insights-cover-index">THE VIEW <b>01 / 04</b></span>
+        <p>Choose a window.<br><em>Keep the perspective.</em></p>
+        <div class="date-range-pills" id="insight-range-picker" role="radiogroup" aria-label="Insight period">
+          <button class="drp" type="button" role="radio" aria-checked="false" tabindex="-1" data-insight-days="7">7 days</button>
+          <button class="drp active" type="button" role="radio" aria-checked="true" tabindex="0" data-insight-days="30">30 days</button>
+          <button class="drp" type="button" role="radio" aria-checked="false" tabindex="-1" data-insight-days="90" data-entitlement="look_back" data-plan-label="Plus">90 days</button>
+          <button class="drp" type="button" role="radio" aria-checked="false" tabindex="-1" data-insight-days="365" data-entitlement="advanced_insights" data-plan-label="Pro">365 days</button>
+        </div>
+        <div class="insights-cover-bottom"><span id="insights-range-label">Past 30 days</span><span aria-hidden="true">↗</span></div>
+        <svg class="insights-cover-trace" viewBox="0 0 360 108" preserveAspectRatio="none" aria-hidden="true"><path d="M0 78 C64 78 70 24 127 24 S205 88 265 58 S319 31 360 31"/><circle cx="127" cy="24" r="5"/><circle cx="265" cy="58" r="5"/></svg>
       </div>
-    </div>
+    </header>
 
-    <nav class="workspace-section-nav" aria-label="Insights sections">
-      <a href="#insights-journey">Journey</a><a href="#saved-moments-title">Moments</a><a href="#insights-patterns">Patterns</a><a href="#insights-history">History</a>
+    <nav class="workspace-section-nav insights-report-nav" aria-label="Insights sections">
+      <a href="#insights-overview">Overview</a><a href="#insights-patterns">Rhythm</a><a href="#insights-journey">Connections</a><a href="#saved-moments-title">Saved words</a><a href="#insights-depth">Deeper reading</a>
     </nav>
 
     <div class="insights-body">
-      <section class="insights-journey-grid" id="insights-journey" aria-label="Your saved journey">
-        <article class="journey-constellation"><header><div><p class="workspace-kicker">PERSONAL CONSTELLATION</p><h2 class="serif">What is beginning to connect</h2></div><span>Built from your real data</span></header><div id="insights-constellation"><p class="muted">Your constellation begins with the first thing you choose to keep.</p></div></article>
-        <article class="journey-story"><header><div><p class="workspace-kicker">YOUR WEEK WITH EMORA</p><h2 class="serif">A factual look back</h2></div><span>Last 7 days</span></header><p id="insights-weekly-story">Your week is still beginning.</p><div id="insights-weekly-counts"></div></article>
-      </section>
-      <section class="insights-moments" aria-labelledby="saved-moments-title"><header><div><p class="workspace-kicker">EMORA MOMENTS</p><h2 class="serif" id="saved-moments-title">The words you chose to keep</h2></div><p>Dated, private, editable, and connected to a real conversation.</p></header><div id="insights-moment-list"><p class="muted">Save a line from Chat and it will appear here.</p></div></section>
-
-      <section class="insights-premium-brief" data-entitlement="advanced_insights" data-plan-label="Pro" aria-labelledby="premium-brief-title">
-        <header>
-          <div><p class="workspace-kicker">PRO REFLECTION BRIEF</p><h2 class="serif" id="premium-brief-title">The shape of this chapter</h2></div>
-          <span id="premium-brief-range">Selected period</span>
-        </header>
-        <div class="premium-brief-grid">
-          <article><small>STRONGEST THEME</small><strong id="premium-dominant-mood">Waiting for history</strong><p id="premium-dominant-detail">Built only from your saved moments.</p></article>
-          <article><small>REFLECTION RHYTHM</small><strong id="premium-consistency">—</strong><p id="premium-consistency-detail">Active days in this period.</p></article>
-          <article><small>TONE MOVEMENT</small><strong id="premium-tone-direction">Still emerging</strong><p id="premium-tone-shift">A comparison within this period.</p></article>
-          <article><small>YOUR DAY</small><strong id="premium-strongest-day">Still emerging</strong><p>When you most often make room to reflect.</p></article>
+      <section class="insights-overview" id="insights-overview" aria-labelledby="insights-overview-title">
+        <div class="insights-section-heading"><div><p class="workspace-kicker">01 / THE OVERVIEW</p><h2 id="insights-overview-title">A few things <em>you made room for.</em></h2></div><p>These counts come from your saved activity in the selected period. They are a record, not a score.</p></div>
+        <div class="insights-summary-grid">
+          <article><span>01 / SHOWING UP</span><strong id="insights-active-days">—</strong><p>active days</p></article>
+          <article><span>02 / SAVED SIGNALS</span><strong id="insights-saved-signals">—</strong><p>conversation messages and check-ins</p></article>
+          <article><span>03 / MOVING FORWARD</span><strong id="insights-goals-completed">—</strong><p>goals completed</p></article>
         </div>
-        <div class="premium-topic-thread"><span>THREADS YOU RETURN TO</span><p id="premium-topic-list">Your recurring topics will appear as your history grows.</p></div>
       </section>
 
-      <section class="insights-period-reflection" data-entitlement="advanced_insights" data-plan-label="Pro" aria-labelledby="period-reflection-title">
-        <header><div><p class="workspace-kicker">PRIVATE PERIOD REFLECTION</p><h2 class="serif" id="period-reflection-title">Your chapter with Emora</h2></div><span>Generated from your real activity</span></header>
-        <div class="period-reflection-grid">
-          <article><small>YOU EXPLORED</small><p id="period-explored">Your recurring conversation themes will appear here.</p></article>
-          <article><small>YOU KEPT RETURNING TO</small><p id="period-returned">Still emerging.</p></article>
-          <article><small>YOU MADE PROGRESS ON</small><p id="period-progress">Completed goals will appear here.</p></article>
-          <article><small>YOU KEPT</small><p id="period-kept">Private journals and memories stay under your control.</p></article>
+      <section class="insights-rhythm" id="insights-patterns" aria-labelledby="insights-patterns-title">
+        <div class="insights-section-heading"><div><p class="workspace-kicker">02 / THE RHYTHM</p><h2 id="insights-patterns-title">Notice the <em>pattern.</em></h2></div><p>A visual reading of saved conversation tone and check-ins. No diagnosis, ranking, or target to hit.</p></div>
+        <div class="insights-grid-top">
+          <article class="card insights-tone-card" data-editorial-label="TONE OVER TIME"><div class="card-header"><div><h3>How your words moved</h3><p>Each mark follows saved conversation activity.</p></div><span class="text-sm muted" id="insights-timeline-meta">Daily view</span></div><div class="card-body"><div class="timeline-chart" id="timeline-chart" aria-label="Conversation tone over the selected period"></div></div></article>
+          <article class="card insights-mood-card" data-editorial-label="WORDS YOU USED"><div class="card-header"><div><h3>What came up</h3><p>Signals from your conversations and arrivals.</p></div><span class="text-sm muted" id="insights-mood-meta">This period</span></div><div class="card-body"><div class="mood-wheel" role="group" aria-label="Inspect mood count">
+            <button class="mood-cell" type="button" aria-pressed="false" data-mood="calm"><span>C</span><div class="mood-cell-count">0</div><p>Calm</p></button>
+            <button class="mood-cell" type="button" aria-pressed="false" data-mood="reflective"><span>R</span><div class="mood-cell-count">0</div><p>Reflective</p></button>
+            <button class="mood-cell" type="button" aria-pressed="false" data-mood="anxious"><span>A</span><div class="mood-cell-count">0</div><p>Anxious</p></button>
+            <button class="mood-cell" type="button" aria-pressed="false" data-mood="positive"><span>P</span><div class="mood-cell-count">0</div><p>Positive</p></button>
+            <button class="mood-cell" type="button" aria-pressed="false" data-mood="neutral"><span>N</span><div class="mood-cell-count">0</div><p>Neutral</p></button>
+            <button class="mood-cell" type="button" aria-pressed="false" data-mood="low"><span>L</span><div class="mood-cell-count">0</div><p>Low</p></button>
+          </div></div></article>
         </div>
-        <blockquote><span>WORTH REVISITING</span><p id="period-revisit">A meaningful saved moment will appear when enough history exists.</p></blockquote>
+        <div class="insights-rhythm-secondary">
+          <article class="card insights-activity-card" id="insights-history" data-editorial-label="WHEN YOU RETURNED"><div class="card-header"><div><h3 id="insights-history-title">Activity across this period</h3><p>One cell for each day in your selected window.</p></div><span class="text-sm muted" id="insights-activity-meta">Each cell = one day</span></div><div class="card-body"><div class="heatmap-grid" id="heatmap" aria-label="Daily saved activity"></div><div class="heatmap-legend"><span class="text-sm muted">Less</span><div class="legend-swatch-row"><div class="legend-swatch legend-swatch-1"></div><div class="legend-swatch legend-swatch-2"></div><div class="legend-swatch legend-swatch-3"></div><div class="legend-swatch legend-swatch-4"></div><div class="legend-swatch legend-swatch-5"></div></div><span class="text-sm muted">More</span></div></div></article>
+          <article class="card insights-weekday-card" data-editorial-label="DAY BY DAY"><div class="card-header"><div><h3>A week at a glance</h3><p>Average tone from saved conversation messages by weekday.</p></div></div><div class="card-body"><div class="weekly-grid" id="weekly-grid"></div></div></article>
+        </div>
+        <p class="muted text-sm" id="insights-notice" aria-live="polite"></p>
       </section>
 
-      <section class="insights-reflection-timeline" data-entitlement="advanced_insights" data-plan-label="Pro" aria-labelledby="reflection-timeline-title">
-        <header><div><p class="workspace-kicker">PERSONAL REFLECTION TIMELINE</p><h2 class="serif" id="reflection-timeline-title">The moments that shaped this period</h2></div><p>Conversations, arrivals, journals, and completed goals—kept private and shown without inventing history.</p></header>
-        <div id="reflection-timeline" class="reflection-timeline"><p class="muted text-sm">Your timeline will gather as you use Emora.</p></div>
+      <section class="insights-journey" id="insights-journey" aria-labelledby="insights-journey-title">
+        <div class="insights-section-heading"><div><p class="workspace-kicker">03 / THE CONNECTIONS</p><h2 id="insights-journey-title">The story stays <em>yours.</em></h2></div><p>A factual week beside the things you chose to keep. Nothing is added to make the picture look fuller.</p></div>
+        <div class="insights-journey-grid">
+          <article class="journey-story"><header><div><p class="workspace-kicker">YOUR WEEK WITH EMORA</p><h3>A factual look back</h3></div><span>Last 7 days</span></header><p id="insights-weekly-story">Your week is still beginning.</p><div id="insights-weekly-counts"></div></article>
+          <article class="journey-constellation"><header><div><p class="workspace-kicker">PERSONAL CONSTELLATION</p><h3>What is beginning to connect</h3></div><span>From real saved items</span></header><div id="insights-constellation"><p class="muted">Your constellation begins with the first thing you choose to keep.</p></div></article>
+        </div>
       </section>
 
-      <div class="insights-grid-top" id="insights-patterns">
-        <div class="card" data-editorial-label="PATTERNS">
-          <div class="card-header">
-            <h3>Emotional tone over time</h3>
-            <span class="text-sm muted" id="insights-timeline-meta">Daily average</span>
-          </div>
-          <div class="card-body">
-            <div class="timeline-chart" id="timeline-chart"></div>
-          </div>
-        </div>
+      <section class="insights-archive" aria-labelledby="saved-moments-title">
+        <div class="insights-section-heading"><div><p class="workspace-kicker">04 / THE ARCHIVE</p><h2 id="saved-moments-title">Words worth <em>keeping.</em></h2></div><p>Your saved conversation moments and arrivals stay dated, private, and under your control.</p></div>
+        <div class="insights-moments"><header><div><p class="workspace-kicker">SAVED FROM CHAT</p><h3>The lines you chose</h3></div><a href="/chat">Open conversations ↗</a></header><div id="insights-moment-list"><p class="muted">Save a line from Chat and it will appear here.</p></div></div>
+        <div class="card insights-lookback-card" data-editorial-label="ARRIVAL NOTES" data-entitlement="look_back" data-plan-label="Plus"><div class="card-header"><div><h3>How you have been arriving</h3><p class="text-sm muted">A private record of change, in your own words.</p></div><a class="text-sm" href="/journal">Write a reflection ↗</a></div><div class="card-body"><div class="insights-lookback" id="insights-lookback"><p class="muted text-sm">Your arrival check-ins will become a private timeline here.</p></div></div></div>
+      </section>
 
-        <div class="card" data-editorial-label="REFLECTION">
-          <div class="card-header">
-            <h3>Mood distribution</h3>
-            <span class="text-sm muted" id="insights-mood-meta">This month</span>
-          </div>
-          <div class="card-body">
-            <div class="mood-wheel" role="group" aria-label="Inspect mood count">
-              <button class="mood-cell" type="button" aria-pressed="false" data-mood="calm"><span>O</span><div class="mood-cell-count metric-teal">0</div><p>Calm</p></button>
-              <button class="mood-cell" type="button" aria-pressed="false" data-mood="reflective"><span>R</span><div class="mood-cell-count metric-blue">0</div><p>Reflective</p></button>
-              <button class="mood-cell" type="button" aria-pressed="false" data-mood="anxious"><span>A</span><div class="mood-cell-count metric-rose">0</div><p>Anxious</p></button>
-              <button class="mood-cell" type="button" aria-pressed="false" data-mood="positive"><span>P</span><div class="mood-cell-count metric-success">0</div><p>Positive</p></button>
-              <button class="mood-cell" type="button" aria-pressed="false" data-mood="neutral"><span>N</span><div class="mood-cell-count">0</div><p>Neutral</p></button>
-              <button class="mood-cell" type="button" aria-pressed="false" data-mood="low"><span>L</span><div class="mood-cell-count metric-rose">0</div><p>Low</p></button>
-            </div>
-          </div>
+      <section class="insights-depth" id="insights-depth" aria-labelledby="insights-depth-title">
+        <div class="insights-section-heading"><div><p class="workspace-kicker">05 / DEEPER READING</p><h2 id="insights-depth-title">A chapter, <em>not a score.</em></h2></div><p>Extended reflection is available with Emora Pro and stays grounded in the activity you actually saved.</p></div>
+        <section class="insights-premium-brief" data-entitlement="advanced_insights" data-plan-label="Pro" aria-labelledby="premium-brief-title"><header><div><p class="workspace-kicker">PRO REFLECTION BRIEF</p><h3 id="premium-brief-title">The shape of this chapter</h3></div><span id="premium-brief-range">Available with Pro</span></header><div class="premium-brief-grid"><article><small>STRONGEST THEME</small><strong id="premium-dominant-mood">Waiting for history</strong><p id="premium-dominant-detail">Built only from your saved moments.</p></article><article><small>REFLECTION RHYTHM</small><strong id="premium-consistency">—</strong><p id="premium-consistency-detail">Active days in this period.</p></article><article><small>TONE MOVEMENT</small><strong id="premium-tone-direction">Still emerging</strong><p id="premium-tone-shift">A comparison within this period.</p></article><article><small>YOUR DAY</small><strong id="premium-strongest-day">Still emerging</strong><p>When you most often make room to reflect.</p></article></div><div class="premium-topic-thread"><span>THREADS YOU RETURN TO</span><p id="premium-topic-list">Your recurring topics will appear as your history grows.</p></div></section>
+        <div class="insights-depth-upgrade"><p>Go further with a private chapter, longer patterns, and a timeline built from your saved activity.</p><a href="/payment?feature=advanced_insights">Explore Emora Pro <span aria-hidden="true">↗</span></a></div>
+        <div class="insights-depth-grid">
+          <section class="insights-period-reflection" data-entitlement="advanced_insights" data-plan-label="Pro" aria-labelledby="period-reflection-title"><header><div><p class="workspace-kicker">PRIVATE PERIOD REFLECTION</p><h3 id="period-reflection-title">Your chapter with Emora</h3></div><span>Only from real activity</span></header><div class="period-reflection-grid"><article><small>YOU EXPLORED</small><p id="period-explored">Your recurring conversation themes will appear here.</p></article><article><small>YOU KEPT RETURNING TO</small><p id="period-returned">Still emerging.</p></article><article><small>YOU MADE PROGRESS ON</small><p id="period-progress">Completed goals will appear here.</p></article><article><small>YOU KEPT</small><p id="period-kept">Private journals and memories stay under your control.</p></article></div><blockquote><span>WORTH REVISITING</span><p id="period-revisit">A meaningful saved moment will appear when enough history exists.</p></blockquote></section>
+          <section class="insights-reflection-timeline" data-entitlement="advanced_insights" data-plan-label="Pro" aria-labelledby="reflection-timeline-title"><header><div><p class="workspace-kicker">PERSONAL TIMELINE</p><h3 id="reflection-timeline-title">The moments that shaped it</h3></div><p>Conversations, arrivals, journals, and completed goals. Kept private, without invented history.</p></header><div id="reflection-timeline" class="reflection-timeline"><p class="muted text-sm">Your timeline will gather as you use Emora.</p></div></section>
         </div>
-      </div>
+        <div class="card insights-observations-card" data-editorial-label="HISTORICAL OBSERVATIONS" data-entitlement="advanced_insights" data-plan-label="Pro"><div class="card-header"><div><h3>What may be changing</h3><p class="text-sm muted">Plain-language observations from your selected period, never diagnoses.</p></div></div><div class="card-body"><div class="historical-observations" id="historical-observations"><p class="muted text-sm">More observations appear as your private reflection history grows.</p></div></div></div>
+      </section>
 
-      <div class="card insights-card-spacing" id="insights-history" data-editorial-label="RHYTHM">
-        <div class="card-header">
-          <h3>Session activity - past 84 days</h3>
-          <span class="text-sm muted" id="insights-activity-meta">Each cell = one day</span>
-        </div>
-        <div class="card-body">
-          <div class="heatmap-grid" id="heatmap"></div>
-          <div class="heatmap-legend">
-            <span class="text-sm muted">Less</span>
-            <div class="legend-swatch-row">
-              <div class="legend-swatch legend-swatch-1"></div>
-              <div class="legend-swatch legend-swatch-2"></div>
-              <div class="legend-swatch legend-swatch-3"></div>
-              <div class="legend-swatch legend-swatch-4"></div>
-              <div class="legend-swatch legend-swatch-5"></div>
-            </div>
-            <span class="text-sm muted">More</span>
-          </div>
-        </div>
-      </div>
-      <p class="muted text-sm" id="insights-notice" aria-live="polite"></p>
-
-      <div class="card insights-card-spacing insights-lookback-card" data-editorial-label="LOOK BACK" data-entitlement="look_back" data-plan-label="Plus">
-        <div class="card-header">
-          <div><h3>How you have been arriving</h3><p class="text-sm muted">A private record of change, in your own words.</p></div>
-          <a class="text-sm" href="/journal">Write a reflection →</a>
-        </div>
-        <div class="card-body"><div class="insights-lookback" id="insights-lookback"><p class="muted text-sm">Your arrival check-ins will become a private timeline here.</p></div></div>
-      </div>
-
-      <div class="card insights-card-spacing" data-editorial-label="HISTORICAL OBSERVATIONS" data-entitlement="advanced_insights" data-plan-label="Pro">
-        <div class="card-header"><div><h3>What may be changing</h3><p class="text-sm muted">Plain-language observations from your selected period—not scores or diagnoses.</p></div></div>
-        <div class="card-body"><div class="historical-observations" id="historical-observations"><p class="muted text-sm">More observations appear as your private reflection history grows.</p></div></div>
-      </div>
-
-      <div class="card insights-card-spacing" data-editorial-label="CONTEXT">
-        <div class="card-header">
-          <h3>Optional camera check-ins</h3>
-          <span class="text-sm muted" id="camera-checkin-meta">No camera check-ins yet</span>
-        </div>
-        <div class="card-body">
-          <p class="muted text-sm" id="camera-checkin-summary">When you choose to turn on camera during a chat, Emora saves only a short momentary observation—not images or video.</p>
-        </div>
-      </div>
-
-      <div class="card" data-editorial-label="PROGRESS">
-        <div class="card-header">
-          <h3>Average emotional state by day of week</h3>
-        </div>
-        <div class="card-body">
-          <div class="weekly-grid" id="weekly-grid"></div>
-        </div>
-      </div>
+      <section class="insights-context" aria-labelledby="insights-context-title"><div class="insights-section-heading"><div><p class="workspace-kicker">A NOTE ON CONTEXT</p><h2 id="insights-context-title">In your hands, <em>always.</em></h2></div><p>Insights help you look back. You decide what to save, revisit, or remove.</p></div><div class="card insights-camera-card" data-editorial-label="OPTIONAL CAMERA CHECK-INS"><div class="card-header"><div><h3>A momentary observation</h3><p class="text-sm muted">Only when you choose camera in a chat.</p></div><span class="text-sm muted" id="camera-checkin-meta">No camera check-ins yet</span></div><div class="card-body"><p class="muted text-sm" id="camera-checkin-summary">When you choose to turn on camera during a chat, Emora saves only a short momentary observation—not images or video.</p><a href="/trust">Review your privacy controls ↗</a></div></div></section>
     </div>
   </main>
 </div>
 {% endblock %}
 
-{% block scripts %}
-  <script type="module" src="/static/js/workspace-shell.js?v=20260822-premium-depth-v2"></script>
-{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/workspace-shell.js?v=20260929-insights-report-v2"></script>{% endblock %}
