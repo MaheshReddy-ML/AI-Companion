@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  {% set public_experience = page_title in ['AI Companion', 'Benchmarks'] %}
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta
@@ -35,26 +36,33 @@
   </script>
   <link rel="stylesheet" href="/static/css/fonts.css" />
   <link rel="stylesheet" href="/static/css/styles.css" />
+  {# The public landing owns its composition; workspace overrides stay on application pages. #}
+  {% if not public_experience %}
   <link rel="stylesheet" href="/static/css/emora.css?v=20260823-web-intelligence-v1" />
   <link rel="stylesheet" href="/static/css/emora-overrides.css?v=20260823-responsive-light-v2" />
   <link rel="stylesheet" href="/static/css/polish.css?v=20260911-emora-brand-logo" />
   <link rel="stylesheet" href="/static/css/flagship.css?v=20260911-emora-brand-logo" />
   <link rel="stylesheet" href="/static/css/profile-insights.css?v=20260823-responsive-light-v2" />
   <link rel="stylesheet" href="/static/css/workspace-editorial.css?v=20260824-overview-palette-v1" />
+  {% endif %}
   <script>
     window.APP_CONFIG = {{ { "googleClientId": google_client_id } | tojson }};
   </script>
   {% block head_extra %}{% endblock %}
+  {% if not public_experience %}
   <link rel="stylesheet" href="/static/css/light-theme.css?v=20260824-overview-palette-v1" />
   <link rel="stylesheet" href="/static/css/workspace-rail-unified.css?v=20260828-notifications-v2" />
   {% if page_title in ['AI Companion', 'Dashboard', 'Chat with Emora', 'Emora Sessions', 'Insights', 'Community', 'Together', 'Profile', 'Focus Together', 'Journal', 'Goals', 'Help Center', 'Research', 'Notifications', 'Emora Plans', 'Login', 'Register', 'Forgot Password', 'Verify OTP', 'Reset Password', 'Trust Center', 'Service Status', 'Changelog', 'Offline', 'UI State Lab'] %}<link rel="stylesheet" href="/static/css/emora-system.css?v=20260830-foundation-v2" />{% endif %}
   <link rel="stylesheet" href="/static/css/navigation.css" />
+  {% endif %}
   <link rel="stylesheet" href="/static/css/atelier.css?v=20260909-product" />
+  {% if not public_experience %}
   <link rel="stylesheet" href="/static/css/workspace-collapse.css?v=20260911-refined" />
   <link rel="stylesheet" href="/static/css/product-brand.css?v=20260911" />
+  {% endif %}
   {% block design_extra %}{% endblock %}
   {% if page_title in ['Dashboard', 'Chat with Emora', 'Emora Sessions', 'Insights', 'Community', 'Together', 'Profile', 'Focus Together', 'Journal', 'Goals', 'Help Center', 'Research', 'Notifications', 'Emora Plans'] %}<link rel="stylesheet" href="/static/css/workspace-search-placement.css?v=20260929" />{% endif %}
-  <link rel="stylesheet" href="/static/css/workspace-rail-motion.css?v=20260930" />
+  {% if not public_experience %}<link rel="stylesheet" href="/static/css/workspace-rail-motion.css?v=20260930" />{% endif %}
 </head>
 <body {% block body_attributes %}{% endblock %} class="emora-atelier {% block body_class %}{% endblock %}{% if page_title in ['AI Companion', 'Dashboard', 'Chat with Emora', 'Emora Sessions', 'Insights', 'Community', 'Together', 'Profile', 'Focus Together', 'Journal', 'Goals', 'Help Center', 'Research', 'Notifications', 'Emora Plans', 'Login', 'Register', 'Forgot Password', 'Verify OTP', 'Reset Password', 'Trust Center', 'Service Status', 'Changelog', 'Offline', 'UI State Lab'] %} emora-system{% endif %}" data-page-title="{{ page_title }}" data-product-page="{{ request.url.path.strip('/') or 'home' }}">
   {% block content %}{% endblock %}
@@ -108,7 +116,8 @@
   {% endif %}
   {% if page_title in ['Dashboard', 'Chat with Emora', 'Emora Sessions', 'Insights', 'Community', 'Together', 'Profile', 'Focus Together', 'Journal', 'Goals', 'Help Center', 'Research', 'Notifications', 'Emora Plans', 'Emora Play'] %}
   {% include "_mobile_navigation.html" %}
-  {% else %}
+  {# The landing has its own mobile navigation and never renders the legacy workspace rail. #}
+  {% elif not public_experience %}
   <nav class="mobile-app-nav" aria-label="Workspace navigation">
     <a class="mobile-app-nav-item {% if page_title == 'Dashboard' %}active{% endif %}" href="/dashboard" aria-label="Dashboard">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h7V4H4v9Zm0 7h7v-5H4v5Zm9 0h7v-9h-7v9Zm0-11h7V4h-7v5Z"/></svg>
@@ -148,12 +157,15 @@
     </a>
   </nav>
   {% endif %}
-  {% if page_title not in ['AI Companion', 'Dashboard', 'Chat with Emora', 'Emora Sessions', 'Insights', 'Community', 'Together', 'Profile', 'Focus Together', 'Journal', 'Goals', 'Help Center', 'Research', 'Notifications', 'Emora Plans', 'Login', 'Register', 'Forgot Password', 'Verify OTP', 'Reset Password', 'Trust Center', 'Service Status', 'Changelog', 'Offline', 'UI State Lab'] %}<script type="module" src="/static/js/motion.js?v=20260710-flagship"></script>{% endif %}
+  {% if not public_experience and page_title not in ['AI Companion', 'Dashboard', 'Chat with Emora', 'Emora Sessions', 'Insights', 'Community', 'Together', 'Profile', 'Focus Together', 'Journal', 'Goals', 'Help Center', 'Research', 'Notifications', 'Emora Plans', 'Login', 'Register', 'Forgot Password', 'Verify OTP', 'Reset Password', 'Trust Center', 'Service Status', 'Changelog', 'Offline', 'UI State Lab'] %}<script type="module" src="/static/js/motion.js?v=20260710-flagship"></script>{% endif %}
   <script type="module" src="/static/js/pwa-register.js?v=20260830"></script>
   {% if page_title in ['AI Companion', 'Dashboard', 'Chat with Emora', 'Emora Sessions', 'Insights', 'Community', 'Together', 'Profile', 'Focus Together', 'Journal', 'Goals', 'Help Center', 'Research', 'Notifications', 'Emora Plans', 'Login', 'Register', 'Forgot Password', 'Verify OTP', 'Reset Password', 'Trust Center', 'Service Status', 'Changelog', 'Offline', 'UI State Lab'] %}<script type="module" src="/static/js/emora-system.js?v=20260830-foundation-v2"></script>{% endif %}
   {% if page_title in ['Dashboard', 'Chat with Emora', 'Emora Sessions', 'Insights', 'Community', 'Together', 'Profile', 'Focus Together', 'Journal', 'Goals', 'Help Center', 'Research', 'Notifications', 'Emora Plans'] %}<script type="module" src="/static/js/workspace-tools.js?v=20260828-sessions-v1"></script>{% endif %}
   {% block scripts %}{% endblock %}
+{# Workspace sensory cues and rail persistence do not run on the public preview. #}
+{% if not public_experience %}
 <script type="module" src="/static/js/state-cues.js?v=20260910"></script>
 <script type="module" src="/static/js/workspace-collapse.js?v=20260930-motion"></script>
+{% endif %}
 </body>
 </html>

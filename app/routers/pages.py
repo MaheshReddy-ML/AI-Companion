@@ -7,6 +7,7 @@ from fastapi.responses import HTMLResponse, PlainTextResponse, Response
 from fastapi.templating import Jinja2Templates
 
 from app.config import settings
+from app.benchmark_data import benchmark_snapshot
 
 
 router = APIRouter()
@@ -14,7 +15,7 @@ TEMPLATES_DIR = Path(__file__).resolve().parent.parent / "templates"
 templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
 
 
-def render_page(request: Request, template_name: str, title: str) -> HTMLResponse:
+def render_page(request: Request, template_name: str, title: str, **extra_context) -> HTMLResponse:
     return templates.TemplateResponse(
         request=request,
         name=template_name,
@@ -23,13 +24,19 @@ def render_page(request: Request, template_name: str, title: str) -> HTMLRespons
             "page_title": title,
             "google_client_id": settings.google_client_id,
             "companion_debug": settings.companion_debug,
+            **extra_context,
         },
     )
 
 
 @router.get("/", response_class=HTMLResponse)
 def home_page(request: Request) -> HTMLResponse:
-    return render_page(request, "home.html", "AI Companion")
+    return render_page(request, "home.html", "AI Companion", benchmark=benchmark_snapshot())
+
+
+@router.get("/benchmarks", response_class=HTMLResponse)
+def benchmarks_page(request: Request) -> HTMLResponse:
+    return render_page(request, "benchmarks.html", "Benchmarks", benchmark=benchmark_snapshot())
 
 
 @router.get("/login", response_class=HTMLResponse)
@@ -173,7 +180,7 @@ def robots() -> str:
 @router.get("/sitemap.xml", include_in_schema=False)
 def sitemap() -> Response:
     base = settings.public_app_url.rstrip("/")
-    paths = ("/", "/help", "/trust", "/status", "/changelog")
+    paths = ("/", "/benchmarks", "/help", "/trust", "/status", "/changelog")
     body = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{base}{path}</loc></url>" for path in paths) + "</urlset>"
     return Response(body, media_type="application/xml")
 

@@ -77,4 +77,5 @@ coverage/
 /scripts/*-qa.cjs
 /scripts/mission-qa-fixture.py
 /scripts/benchmark_*.py
+!/scripts/benchmark_public.py
 /scripts/evaluate_conversation.py

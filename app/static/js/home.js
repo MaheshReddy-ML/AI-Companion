@@ -1,4 +1,6 @@
 import { initChrome, getToken, getStoredUser, apiRequest, setStoredUser, clearSession, syncChrome } from "./common.js";
+import { initLandingStory } from "./home-story.js?v=20261001-story";
+import { initLandingChapters } from "./home-chapters.js?v=20261001-chapters";
 
 initChrome();
 
@@ -47,6 +49,7 @@ void refreshLandingSession();
 
 const menuButton = document.querySelector("[data-cinematic-menu]");
 const nav = document.querySelector(".cinematic-nav");
+if (menuButton) menuButton.hidden = false;
 
 menuButton?.addEventListener("click", () => {
   const open = nav?.classList.toggle("menu-open") ?? false;
@@ -60,13 +63,17 @@ nav?.querySelectorAll("a").forEach((link) => {
   });
 });
 
-document.querySelectorAll("[data-cinematic-reveal]").forEach((section) => section.classList.add("is-visible"));
-
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && nav?.classList.contains("menu-open")) {
     nav.classList.remove("menu-open");
     menuButton.setAttribute("aria-expanded", "false");
     menuButton.focus();
+  }
+});
+window.addEventListener('resize', () => {
+  if (innerWidth > 700) {
+    nav?.classList.remove('menu-open');
+    menuButton?.setAttribute('aria-expanded', 'false');
   }
 });
 
@@ -85,19 +92,15 @@ document.querySelectorAll('[data-arrival-style]').forEach(button => {
   });
 });
 
-// Content is visible without JavaScript; reveal only offscreen sections once.
-const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
-if(!reducedMotion.matches && 'IntersectionObserver' in window){
-  const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.replace('arrival-reveal-pending','arrival-reveal-shown');observer.unobserve(entry.target);}});},{rootMargin:'0px 0px -30px 0px',threshold:.05});
-  document.querySelectorAll('[data-arrival-reveal]').forEach(section=>{if(section.getBoundingClientRect().top>innerHeight){section.classList.add('arrival-reveal-pending');observer.observe(section);}});
-  const showAll=()=>{document.querySelectorAll('.arrival-reveal-pending').forEach(section=>section.classList.replace('arrival-reveal-pending','arrival-reveal-shown'));observer.disconnect();};
-  reducedMotion.addEventListener('change',showAll,{once:true});
-  document.addEventListener('focusin',event=>{const section=event.target.closest('.arrival-reveal-pending');if(section){section.classList.replace('arrival-reveal-pending','arrival-reveal-shown');observer.unobserve(section);}});
-  window.addEventListener('beforeprint',showAll);
-}
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 // A local, silent product demonstration. Never opens a microphone or calls AI.
 const launch = document.querySelector('.launch');
+const story = initLandingStory(launch, reducedMotion);
+const chapters = initLandingChapters(launch, reducedMotion);
+launch?.addEventListener('animationend', event => {
+  if (event.animationName === 'launch-thread-in') launch.classList.add('intro-complete');
+});
 const voicePreview = document.querySelector('[data-voice-preview]');
 const motionToggle = document.querySelector('[data-motion-toggle]');
 const voiceExamples = {
@@ -109,7 +112,7 @@ const voicePhases = ['listen', 'think', 'reply'];
 let voiceExample = 'unwind';
 let voicePhase = 0;
 let voiceVisible = false;
-let motionPaused = reducedMotion.matches;
+let motionPaused = false; // The user's pause choice is independent of the OS preference.
 let voiceTimer;
 const voiceAnimations = [];
 function renderVoicePhase(animate = true) {
@@ -136,8 +139,11 @@ function scheduleVoicePhase() {
   }, [3200, 1600, 5200][voicePhase]);
 }
 function syncLandingMotion() {
-  const paused = motionPaused || document.hidden || reducedMotion.matches;
-  if (launch) launch.dataset.motion = paused ? 'paused' : 'running';
+  const paused = motionPaused || reducedMotion.matches;
+  if (launch) {
+    launch.dataset.motion = paused ? 'paused' : 'running';
+    launch.dataset.pageHidden = String(document.hidden);
+  }
   if (motionToggle) {
     motionToggle.hidden = false;
     motionToggle.disabled = reducedMotion.matches;
@@ -147,13 +153,14 @@ function syncLandingMotion() {
   }
   if (paused) {
     voiceAnimations.splice(0).forEach(animation => animation.cancel());
-    // A pause must never strand essential text in a half-finished reveal.
-    document.querySelectorAll('.arrival-reveal-pending').forEach(section => section.classList.replace('arrival-reveal-pending', 'arrival-reveal-shown'));
+    launch?.getAnimations({subtree:true}).forEach(animation => animation.cancel());
   }
+  story.refresh();
+  chapters.refresh();
   scheduleVoicePhase();
 }
 motionToggle?.addEventListener('click', () => { motionPaused = !motionPaused; syncLandingMotion(); });
-reducedMotion.addEventListener('change', () => { motionPaused = reducedMotion.matches; syncLandingMotion(); });
+reducedMotion.addEventListener('change', syncLandingMotion);
 document.addEventListener('visibilitychange', syncLandingMotion);
 document.querySelectorAll('[data-voice-example]').forEach(button => {
   button.addEventListener('click', () => {
@@ -171,10 +178,10 @@ if ('IntersectionObserver' in window) {
       if (entry.target === voicePreview) { voiceVisible = entry.isIntersecting; scheduleVoicePhase(); }
     });
   }, {threshold:.12});
-  document.querySelectorAll('.launch-scene, .launch-room, .launch-journal, .launch-thread-stage, .launch-demo-panels, .launch-meeting li, .launch-trust article, .launch-faq details, [data-kinetic]').forEach(element => motionObserver.observe(element));
+  document.querySelectorAll('.launch-scene, .launch-room, .launch-benchmark-study').forEach(element => motionObserver.observe(element));
 } else {
   voiceVisible = true;
-  document.querySelectorAll('.launch-scene, .launch-room, .launch-journal, .launch-thread-stage, .launch-demo-panels, .launch-meeting li, .launch-trust article, .launch-faq details, [data-kinetic]').forEach(element => element.classList.add('is-in-view'));
+  document.querySelectorAll('.launch-scene, .launch-room').forEach(element => element.classList.add('is-in-view'));
 }
 window.addEventListener('pagehide', () => clearTimeout(voiceTimer));
 window.addEventListener('pageshow', syncLandingMotion);

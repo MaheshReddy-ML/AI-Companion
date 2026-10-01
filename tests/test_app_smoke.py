@@ -124,7 +124,7 @@ def test_home_explains_the_product_and_provides_working_entry_points():
     assert 'aria-label="Emora home"' in response.text
     assert "An AI companion for whatever’s on your mind." in response.text
     assert "illustrative preview" in response.text
-    for target in ('/register', '/login', '/trust', '#how-it-works', '#about'):
+    for target in ('/register', '/login', '/trust', '#how-it-works', '#memory', '#technology'):
         assert f'href="{target}"' in response.text
     for name in ('talk', 'reflect', 'focus', 'research'):
         assert f'aria-controls="demo-{name}"' in response.text

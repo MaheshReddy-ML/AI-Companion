@@ -54,7 +54,10 @@ def test_normal_experiences_receive_shared_premium_system():
         assert "emora-system.js" in html
         assert " emora-system" in html
         assert "motion.js" not in html
-    assert "emora-system.css" in client.get("/").text
+    home = client.get("/").text
+    assert "home-flagship.css" in home
+    assert "emora-system.js" in home  # Shared keyboard-accessible demo tabs.
+    assert "emora-system.css" not in home  # The landing owns its composition.
 
 
 def test_first_route_transformations_have_semantic_controls():

@@ -272,6 +272,10 @@ Qwen3-TTS through MLX-Audio is the primary local runtime on Apple Silicon. Kokor
 
 Chat runs locally through `Qwen/Qwen3-4B-MLX-4bit` on Apple Silicon and never needs an API key. The first request downloads the model into the Hugging Face cache (if needed) and loads it once; later requests reuse the in-memory model. After a server restart, MLX reloads from that local cache rather than downloading again.
 
+### Public model measurements
+
+The `/benchmarks` page shows a dated local pilot for the current Qwen3 4B model and an earlier 1.7B baseline. It includes the full saved results, method, and limits. These measurements describe those recorded runs on one machine; they are not general model quality or production performance scores. The public fixture and reproduction script are in `scripts/fixtures/` and `scripts/benchmark_public.py`.
+
 ### Optional local camera check-ins
 
 In Chat with Emora or Meet Emora, select the camera button and grant browser permission only when comfortable. Emora captures one reduced-size frame only when you send a message, analyzes it locally with the 4-bit MLX `Qwen2-VL-2B` model, and uses only coarse momentary expression/attention cues to adapt its reply. It never stores camera frames, video, identity data, demographic guesses, medical conclusions, or diagnoses. Each chat saves a short behavior report based on the words shared and, when enabled, that optional visual check-in; the aggregate appears in Insights.
