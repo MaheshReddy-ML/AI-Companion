@@ -116,6 +116,28 @@ if (page) {
   const scenarioControls = [...page.querySelectorAll('[data-benchmark-scenario]')];
   const isFiniteNumber = value => typeof value === 'number' && Number.isFinite(value);
 
+  const qualityPanel = panels.find(panel => panel.dataset.benchmarkPanel === 'quality');
+  const qualitySelect = qualityPanel?.querySelector('[data-quality-dataset]');
+  const qualityViews = [...(qualityPanel?.querySelectorAll('[data-quality-view]') || [])];
+  const answerChecks = Array.isArray(snapshot?.answerChecks) ? snapshot.answerChecks : [];
+  if (qualityPanel && qualitySelect && answerChecks.length && qualityViews.length) {
+    const announcement = qualityPanel.querySelector('[data-quality-announcement]');
+    function selectQuestionSet(id, announce = false) {
+      const check = answerChecks.find(item => item.id === id);
+      if (!check || !qualityViews.some(view => view.dataset.qualityView === id)) return;
+      qualityPanel.dataset.activeDataset = id;
+      qualitySelect.value = id;
+      qualityViews.forEach(view => { view.hidden = view.dataset.qualityView !== id; });
+      if (announce && announcement) {
+        announcement.textContent = `${check.label}, measured ${check.displayDate}. ${check.rows.map(row => `${row.label}, ${row.setupLabel}: ${row.quality.correct} of ${row.quality.sampleCount} strict answers passed.`).join(' ')}`;
+      }
+      syncScrollStory();
+    }
+    qualityPanel.querySelectorAll('.benchmark-quality-controls').forEach(control => { control.hidden = false; });
+    qualitySelect.addEventListener('change', () => selectQuestionSet(qualitySelect.value, true));
+    selectQuestionSet(qualitySelect.value || answerChecks[0].id);
+  }
+
   if (latencyPanel && models.length && scenarioControls.length) {
     const measuredMedians = models.flatMap(model => [
       model.latency?.summary?.medianMs,
@@ -203,6 +225,191 @@ if (page) {
     });
   }
 
+  const improvement = snapshot?.improvement;
+  const improvementStory = page.querySelector('.benchmark-improvement-story');
+  const profileControls = [...page.querySelectorAll('.benchmark-profile-controls button[data-profile-mode]')];
+  const profiles = improvement?.status === 'completed' && Array.isArray(improvement.profiles)
+    ? improvement.profiles : [];
+  const datasets = Array.isArray(improvement?.datasets) ? improvement.datasets : [];
+
+  if (improvementStory && profiles.length && datasets.length && profileControls.length) {
+    const profileViews = [...improvementStory.querySelectorAll('[data-profile-view]')];
+    const announcement = improvementStory.querySelector('[data-profile-announcement]');
+    function activateProfile(id, announce = false) {
+      const profile = profiles.find(item => item.id === id);
+      if (!profile || !profileViews.some(view => view.dataset.profileView === id)) return;
+      improvementStory.dataset.profileMode = id;
+      profileControls.forEach(control => {
+        control.hidden = false;
+        control.setAttribute('aria-pressed', String(control.dataset.profileMode === id));
+      });
+      profileViews.forEach(view => { view.hidden = view.dataset.profileView !== id; });
+      const score = datasets.find(item => item.id === (improvementStory.dataset.scoreDataset || 'regression'))?.results?.find(item => item.profileId === id);
+      if (isFiniteNumber(score?.accuracyPercent)) {
+        improvementStory.style.setProperty('--active-score', String(Math.min(1, Math.max(0, score.accuracyPercent / 100))));
+      }
+      if (announce && announcement) {
+        const results = datasets.map(dataset => {
+          const result = dataset.results?.find(item => item.profileId === id);
+          return result ? `${dataset.label}: ${result.correct} of ${result.sampleCount} strict answers passed.` : null;
+        }).filter(Boolean);
+        announcement.textContent = `${profile.label}. ${results.join(' ')}`;
+      }
+      syncScrollStory();
+    }
+    improvementStory.querySelectorAll('.benchmark-profile-controls').forEach(element => { element.hidden = false; });
+    profileControls.forEach(control => control.addEventListener('click', () => activateProfile(control.dataset.profileMode, true)));
+    const initial = profileControls.find(control => control.getAttribute('aria-pressed') === 'true')?.dataset.profileMode
+      || profiles.find(profile => profile.id === 'revised')?.id || profiles[0].id;
+    activateProfile(initial);
+  }
+
+  const answerLab = page.querySelector('.benchmark-answer-lab');
+  const answerModel = answerLab?.querySelector('[data-answer-model]');
+  const answerDataset = answerLab?.querySelector('[data-answer-dataset]');
+  const answerQuestion = answerLab?.querySelector('[data-answer-question]');
+  const answerFilters = [...(answerLab?.querySelectorAll('[data-answer-filter]') || [])];
+
+  if (answerLab && answerModel && answerDataset && answerQuestion && profiles.length && datasets.length) {
+    const fields = Object.fromEntries(['prompt', 'output', 'expected', 'parsed', 'status', 'count', 'row', 'timing', 'tokens']
+      .map(name => [name, answerLab.querySelector(`[data-answer-${name}]`)]));
+    const article = answerLab.querySelector('.benchmark-lab-answer');
+    const empty = answerLab.querySelector('.benchmark-lab-empty');
+    let activeFilter = answerFilters.find(control => control.getAttribute('aria-pressed') === 'true')?.dataset.answerFilter || 'all';
+    let selectedRow = answerQuestion.value;
+    let visibleSamples = [];
+
+    const classification = sample => sample.error ? 'error' : sample.correct ? 'exact'
+      : sample.parsedFinal === null || sample.parsedFinal === undefined ? 'format' : 'numeric';
+    const verdicts = {
+      exact: 'Strict check passed · required marker and final number match',
+      format: 'Format failure · required #### numeric answer was absent or malformed',
+      numeric: 'Numeric mismatch · formatted final number differs from the expected answer',
+      error: 'Generation failed · no scored answer',
+    };
+    const setText = (name, text) => { if (fields[name]) fields[name].textContent = text; };
+
+    function populateSelect(select, items, preferred) {
+      const fragment = document.createDocumentFragment();
+      items.forEach(item => {
+        const option = document.createElement('option');
+        option.value = item.id;
+        option.textContent = item.label;
+        fragment.append(option);
+      });
+      select.replaceChildren(fragment);
+      select.value = items.some(item => item.id === preferred) ? preferred : items[0]?.id || '';
+      select.hidden = false;
+    }
+
+    function renderAnswer() {
+      selectedRow = answerQuestion.value;
+      const sample = visibleSamples.find(item => String(item.rowIndex) === selectedRow);
+      if (!sample) return;
+      const type = classification(sample);
+      if (article) article.dataset.answerOutcome = type;
+      setText('prompt', sample.question || 'Question text unavailable in this record.');
+      setText('output', sample.output || (sample.error ? `Recorded generation error: ${sample.error}` : 'No visible output was recorded.'));
+      setText('expected', sample.expectedFinal === null || sample.expectedFinal === undefined ? 'Not recorded' : String(sample.expectedFinal));
+      setText('parsed', sample.parsedFinal === null || sample.parsedFinal === undefined ? 'No valid #### final number' : String(sample.parsedFinal));
+      setText('status', verdicts[type]);
+      setText('row', `GSM8K row ${sample.rowIndex}`);
+      setText('timing', isFiniteNumber(sample.latencyMs) ? `${ms.format(sample.latencyMs)} ms` : 'Timing unavailable');
+      setText('tokens', isFiniteNumber(sample.outputTokens) ? `${sample.outputTokens} visible tokens` : 'Token count unavailable');
+      if (fields.output) fields.output.scrollTop = 0;
+      syncScrollStory();
+    }
+
+    function filterAnswers() {
+      const dataset = datasets.find(item => item.id === answerDataset.value);
+      const result = dataset?.results?.find(item => item.profileId === answerModel.value);
+      const samples = Array.isArray(result?.samples) ? result.samples : [];
+      visibleSamples = samples.filter(sample => activeFilter === 'all' || classification(sample) === activeFilter);
+      const options = visibleSamples.map(sample => ({
+        id: String(sample.rowIndex),
+        label: `Row ${sample.rowIndex} · ${classification(sample) === 'exact' ? 'Passed' : classification(sample) === 'format' ? 'Format failure' : classification(sample) === 'numeric' ? 'Numeric mismatch' : 'Generation error'}`,
+      }));
+      populateSelect(answerQuestion, options, selectedRow);
+      answerQuestion.disabled = !visibleSamples.length;
+      answerFilters.forEach(control => {
+        control.hidden = false;
+        control.setAttribute('aria-pressed', String(control.dataset.answerFilter === activeFilter));
+      });
+      setText('count', `${visibleSamples.length} of ${samples.length} recorded answers${activeFilter === 'all' ? '' : ` · ${activeFilter === 'exact' ? 'strict passes' : activeFilter === 'format' ? 'format failures' : activeFilter === 'numeric' ? 'numeric mismatches' : 'generation errors'}`}`);
+      if (article) article.hidden = !visibleSamples.length;
+      if (empty) {
+        empty.hidden = Boolean(visibleSamples.length);
+        empty.textContent = 'No recorded answers match this filter for the selected profile and question set.';
+      }
+      if (visibleSamples.length) renderAnswer();
+      else syncScrollStory();
+    }
+
+    populateSelect(answerModel, profiles, answerModel.value || 'revised');
+    populateSelect(answerDataset, datasets, answerDataset.value || 'regression');
+    answerLab.querySelectorAll('.benchmark-lab-controls').forEach(element => { element.hidden = false; });
+    answerLab.querySelectorAll('.benchmark-answer-filters').forEach(element => { element.hidden = false; });
+    answerModel.addEventListener('change', filterAnswers);
+    answerDataset.addEventListener('change', filterAnswers);
+    answerQuestion.addEventListener('change', renderAnswer);
+    answerFilters.forEach(control => control.addEventListener('click', () => {
+      activeFilter = control.dataset.answerFilter;
+      filterAnswers();
+    }));
+    if (fields.output) fields.output.tabIndex = 0;
+    filterAnswers();
+  }
+
+  const distributionModels = Array.isArray(snapshot?.distributionModels) ? snapshot.distributionModels : [];
+  const latencyPoints = [...page.querySelectorAll('[data-latency-model][data-latency-index]')];
+  const latencyReadout = page.querySelector('[data-latency-readout]');
+  if (distributionModels.length && latencyPoints.length && latencyReadout) {
+    function showLatency(point, announce) {
+      const model = distributionModels.find(item => item.id === point.dataset.latencyModel);
+      const trial = model?.trials?.[Number(point.dataset.latencyIndex)];
+      if (!model || !isFiniteNumber(trial?.latencyMs)) return;
+      latencyReadout.setAttribute('aria-live', announce ? 'polite' : 'off');
+      latencyReadout.textContent = `${model.label} · ${trial.label || trial.scenario} · repeat ${trial.repeat} · ${ms.format(trial.latencyMs)} ms${isFiniteNumber(trial.outputTokens) ? ` · ${trial.outputTokens} visible tokens` : ''}`;
+      latencyPoints.forEach(item => item.classList.toggle('is-selected', item === point));
+    }
+    latencyPoints.forEach(point => {
+      const model = distributionModels.find(item => item.id === point.dataset.latencyModel);
+      const trial = model?.trials?.[Number(point.dataset.latencyIndex)];
+      if (!model || !isFiniteNumber(trial?.latencyMs)) return;
+      point.closest('svg')?.setAttribute('role', 'group');
+      point.setAttribute('role', 'button');
+      point.setAttribute('tabindex', '0');
+      point.setAttribute('aria-label', `${model.label}, ${trial.label || trial.scenario}, repeat ${trial.repeat}, ${ms.format(trial.latencyMs)} milliseconds${isFiniteNumber(trial.outputTokens) ? `, ${trial.outputTokens} visible tokens` : ''}`);
+      point.addEventListener('pointerenter', () => showLatency(point, false));
+      point.addEventListener('focus', () => showLatency(point, true));
+      point.addEventListener('click', () => showLatency(point, true));
+      point.addEventListener('keydown', event => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        showLatency(point, true);
+      });
+    });
+  }
+
+  const distributionCanvas = page.querySelector('.benchmark-distribution-canvas');
+  if (distributionCanvas) {
+    const syncCanvas = () => {
+      const overflows = distributionCanvas.scrollWidth > distributionCanvas.clientWidth + 1;
+      if (overflows) {
+        distributionCanvas.setAttribute('tabindex', '0');
+        distributionCanvas.setAttribute('role', 'region');
+        distributionCanvas.setAttribute('aria-label', 'Timing observations. Scroll horizontally to inspect every trial.');
+      } else {
+        distributionCanvas.removeAttribute('tabindex');
+        distributionCanvas.removeAttribute('role');
+        distributionCanvas.removeAttribute('aria-label');
+      }
+    };
+    window.addEventListener('resize', syncCanvas, { passive: true });
+    document.fonts?.ready.then(syncCanvas);
+    syncCanvas();
+  }
+
   // Small pointer feedback has no animation loop and never moves on touch devices.
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
   page.querySelectorAll('[data-benchmark-magnetic]').forEach(link => {
@@ -227,14 +434,17 @@ if (page) {
   // The scroll story moves the editorial words and the outcome specimen. Chart
   // coordinates, labels, and measured values never depend on scroll position.
   const clamp = value => Math.max(0, Math.min(1, value));
-  const stages = [...page.querySelectorAll('.benchmark-hero, .benchmark-explorer, .benchmark-evidence, .benchmark-method, .benchmark-sources, .benchmark-close')]
+  const stages = [...page.querySelectorAll('.benchmark-hero, .benchmark-explorer, .benchmark-evidence, .benchmark-method, .benchmark-sources, .benchmark-close, .benchmark-improvement-story, .benchmark-answer-lab, .benchmark-distribution')]
     .map(element => ({
       element,
       heading: element.querySelector('h1, h2'),
       hero: element.classList.contains('benchmark-hero'),
+      dimensional: element.matches('.benchmark-improvement-story, .benchmark-answer-lab, .benchmark-distribution'),
+      graphic: element.querySelector('.benchmark-delta-orbit'),
       top: 0,
       height: 0,
       headingTop: 0,
+      graphicTop: 0,
       previous: '',
       words: [],
     }));
@@ -282,7 +492,7 @@ if (page) {
     });
   });
 
-  const sequenceItems = [...page.querySelectorAll('.benchmark-method-steps>li, .benchmark-source-list>a')]
+  const sequenceItems = [...page.querySelectorAll('.benchmark-method-steps>li, .benchmark-source-list>a, .benchmark-revision-timeline>li')]
     .map(element => ({ element, top: 0, previous: '' }));
   let scrollFrame = 0;
   let boundsDirty = true;
@@ -296,6 +506,7 @@ if (page) {
       stage.top = bounds.top + y;
       stage.height = bounds.height;
       stage.headingTop = (stage.heading?.getBoundingClientRect().top ?? bounds.top) + y;
+      stage.graphicTop = (stage.graphic?.getBoundingClientRect().top ?? bounds.top) + y;
     });
     sequenceItems.forEach(item => { item.top = item.element.getBoundingClientRect().top + y; });
     boundsDirty = false;
@@ -312,14 +523,17 @@ if (page) {
       // settles once, and a reverse scroll naturally rewinds the composition.
       const scene = clamp((local + viewportHeight * .85) / (stage.height + viewportHeight * .35));
       const entry = clamp((y - stage.headingTop + viewportHeight * .9) / (viewportHeight * .5));
-      const exit = stage.hero ? clamp(y / Math.max(viewportHeight * .9, 1)) : 0;
+      const exit = stage.hero ? clamp(y / Math.max(viewportHeight * .9, 1))
+        : stage.dimensional ? clamp((y - stage.headingTop) / Math.max(viewportHeight * .4, 1)) : 0;
       const assembly = stage.hero ? .3 + .7 * clamp(y / Math.max(viewportHeight * .55, 1)) : scene;
-      const signature = [scene, entry, exit, assembly].map(value => value.toFixed(3)).join('/');
+      const graphic = clamp((y - stage.graphicTop + viewportHeight * .9) / (viewportHeight * .65));
+      const signature = [scene, entry, exit, assembly, graphic].map(value => value.toFixed(3)).join('/');
       if (signature === stage.previous) return;
       stage.previous = signature;
       stage.element.style.setProperty('--scene-progress', scene.toFixed(3));
       stage.element.style.setProperty('--heading-exit', exit.toFixed(3));
       stage.element.style.setProperty('--specimen-assembly', assembly.toFixed(3));
+      stage.element.style.setProperty('--graphic-progress', graphic.toFixed(3));
       stage.words.forEach((word, index) => {
         const stagger = index / Math.max(stage.words.length, 1) * .26;
         word.style.setProperty('--word-progress', clamp((entry - stagger) / (1 - stagger)).toFixed(3));

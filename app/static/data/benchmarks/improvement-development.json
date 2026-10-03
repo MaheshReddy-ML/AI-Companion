@@ -1,0 +1,705 @@
+{
+  "schemaVersion": 1,
+  "status": "completed",
+  "capturedAt": "2026-10-02T15:48:37Z",
+  "model": {
+    "id": "Qwen/Qwen3-4B-MLX-4bit",
+    "label": "Qwen3 4B",
+    "revision": "52a5ab34fa604bc8af6d3ce0cac0cab10b7eb495"
+  },
+  "environment": {
+    "chip": "Apple M5",
+    "physicalMemoryBytes": 17179869184,
+    "os": "Darwin",
+    "osVersion": "27.0.1",
+    "architecture": "arm64",
+    "pythonVersion": "3.12.12",
+    "packages": {
+      "mlx": "0.32.0",
+      "mlx-lm": "0.31.3",
+      "transformers": "5.14.1",
+      "huggingface-hub": "1.17.0"
+    },
+    "execution": "Native Apple Silicon MLX / Metal; standalone process per model; models run sequentially.",
+    "concurrentWorkload": "No workload isolation; operating system and local application/browser activity may affect timings."
+  },
+  "phase": "development",
+  "fixtureSha256": "d08525b7d793b4bdc03ae5003711c7f4055be7cee30bd1241ee1113a981b1b11",
+  "fixture": {
+    "schemaVersion": 1,
+    "name": "Independent arithmetic development probes",
+    "createdAt": "2026-10-02T15:45:18Z",
+    "sampleCount": 8,
+    "source": "Eight hand-authored public arithmetic probes, independent of all GSM8K rows.",
+    "purpose": "Profile selection only; not a representative quality benchmark or an evaluation holdout."
+  },
+  "immutableEvidenceSha256": {
+    "scripts/fixtures/gsm8k-32.json": "de576210ebe49943ee628a52f0321e1faf7e20d9fb925193ff8e6dfa5a1506c1",
+    "app/static/data/benchmarks/model-qwen3-4b.json": "50ef467e3d0286cd66ffaeb67fc0ec9601fd8fe796feb1e223fe5d81fb5b51d0",
+    "app/static/data/benchmarks/model-qwen3-1-7b.json": "2b77769a44ddd4cacac1ce182260f115a60b1e44d62242ec66f3e5a4c36feb53"
+  },
+  "profiles": [
+    {
+      "profile": {
+        "id": "archived-baseline",
+        "label": "Original application inference",
+        "systemPrompt": "Solve the grade-school arithmetic problem. Show brief calculations, then put the final numeric answer on a separate last line in the exact form #### NUMBER. Do not add text after that line.",
+        "userInstruction": "",
+        "nativeHardSwitch": false,
+        "temperature": 0,
+        "topP": 0,
+        "topK": 0,
+        "minP": 0
+      },
+      "warmup": {
+        "excluded": true,
+        "responseMs": 1560.952,
+        "modelLoadMs": 860.4
+      },
+      "quality": {
+        "name": "Hand-authored development answer check",
+        "sampleCount": 8,
+        "samples": [
+          {
+            "id": "addition",
+            "question": "A shelf has 18 books. Someone adds 27 books. How many books are on the shelf now?",
+            "expectedFinal": "45",
+            "output": "18 + 27 = 45  \n45",
+            "parsedFinal": null,
+            "correct": false,
+            "latencyMs": 950.776,
+            "outputTokens": 13,
+            "possiblyTruncated": false,
+            "error": null,
+            "renderedPromptSha256": "5785b7acb8aac18ec5633c53e94b32eca9536e54293075cd48aba394e0f540d2",
+            "renderedPromptTokenCount": 82
+          },
+          {
+            "id": "purchase",
+            "question": "Three notebooks cost 8 dollars each. A coupon takes 5 dollars off the total. What is the final cost in dollars?",
+            "expectedFinal": "19",
+            "output": "Three notebooks cost $ 3 \\times 8 = 24 $ dollars.  \n\nA coupon takes $5 dollars off the total: $ 24 - 5 = 19 $.\n\n#### NUMBER\n19",
+            "parsedFinal": null,
+            "correct": false,
+            "latencyMs": 1301.782,
+            "outputTokens": 46,
+            "possiblyTruncated": false,
+            "error": null,
+            "renderedPromptSha256": "5da2f9938dd3a9303da77eca17132de6ff2f928029b614e4199236dfa9baeee3",
+            "renderedPromptTokenCount": 84
+          },
+          {
+            "id": "fraction",
+            "question": "A basket has 28 apples. Three quarters of them are green. How many green apples are there?",
+            "expectedFinal": "21",
+            "output": "The basket has 28 apples. Three quarters of them are green.\n\nCalculate three quarters of 28:\n$$\n\\frac{3}{4} \\times 28 = 21\n$$\n\n21 NUMBER.",
+            "parsedFinal": null,
+            "correct": false,
+            "latencyMs": 1105.359,
+            "outputTokens": 48,
+            "possiblyTruncated": false,
+            "error": null,
+            "renderedPromptSha256": "597b1036ef155e1b868789f697d2de8b5856e7c5fb8771357467fbe41ce017e7",
+            "renderedPromptTokenCount": 80
+          },
+          {
+            "id": "percentage",
+            "question": "A class has 80 students. Fifteen percent cycle to school. How many students cycle?",
+            "expectedFinal": "12",
+            "output": "A class has 80 students. Fifteen percent cycle to school.\n\nFirst, calculate 15% of 80:\n$$ 0.15 \\times 80 = 12 $$\n\nSo, 12 students cycle to school.\n\n12",
+            "parsedFinal": null,
+            "correct": false,
+            "latencyMs": 1246.218,
+            "outputTokens": 56,
+            "possiblyTruncated": false,
+            "error": null,
+            "renderedPromptSha256": "d353abebd47bd45cf75c31bba0bcdeed291439abe323cd7f3fd6f23a5f8383c0",
+            "renderedPromptTokenCount": 78
+          },
+          {
+            "id": "rate",
+            "question": "A train travels at 72 kilometers per hour for one and a half hours. How many kilometers does it travel?",
+            "expectedFinal": "108",
+            "output": "The train travels at 72 km/h for 1.5 hours.  \nDistance = speed × time = 72 × 1.5 = 108.  \n\n108",
+            "parsedFinal": null,
+            "correct": false,
+            "latencyMs": 972.024,
+            "outputTokens": 41,
+            "possiblyTruncated": false,
+            "error": null,
+            "renderedPromptSha256": "7a67ab25e3f4fdbf55502bab963102754de972cfc07a2784e41eed38fedaf7bf",
+            "renderedPromptTokenCount": 82
+          },
+          {
+            "id": "signed-number",
+            "question": "The temperature starts at minus 3 degrees. It rises 11 degrees and then falls 6 degrees. What is the final temperature?",
+            "expectedFinal": "2",
+            "output": "Start at -3 degrees.  \nRise 11 degrees: -3 + 11 = 8  \nFall 6 degrees: 8 - 6 = 2  \n\nFinal temperature: 2",
+            "parsedFinal": null,
+            "correct": false,
+            "latencyMs": 1022.087,
+            "outputTokens": 43,
+            "possiblyTruncated": false,
+            "error": null,
+            "renderedPromptSha256": "de0da776f221ca54027fddf62e72844c44ece7135da947822138fb7b6cd8cca4",
+            "renderedPromptTokenCount": 86
+          },
+          {
+            "id": "ratio",
+            "question": "Red and blue marbles are in the ratio 2 to 3. There are 30 marbles total. How many marbles are red?",
+            "expectedFinal": "12",
+            "output": "The ratio of red to blue marbles is 2:3, and the total number of marbles is 30.\n\nLet the number of red marbles be $2x$ and the number of blue marbles be $3x$. Then:\n\n$$\n2x + 3x = 30\n$$\n$$\n5x = 30\n$$\n$$\nx = 6\n$$\n\nSo, the number of red marbles is $2x = 2 \\times 6 = 12$.\n\n12",
+            "parsedFinal": null,
+            "correct": false,
+            "latencyMs": 2335.432,
+            "outputTokens": 114,
+            "possiblyTruncated": false,
+            "error": null,
+            "renderedPromptSha256": "015c729e05750266f876d9f6d9cd4c294ed1903671eb80b39738fb2e61498b4b",
+            "renderedPromptTokenCount": 89
+          },
+          {
+            "id": "multi-step",
+            "question": "Four boxes each contain 6 pens. Seven pens are given away, then 5 more pens are bought. How many pens are there now?",
+            "expectedFinal": "22",
+            "output": "Four boxes each contain 6 pens: $4 \\times 6 = 24$ pens.  \nSeven pens are given away: $24 - 7 = 17$.  \nFive more pens are bought: $17 + 5 = 22$.  \n\n22",
+            "parsedFinal": null,
+            "correct": false,
+            "latencyMs": 1321.884,
+            "outputTokens": 60,
+            "possiblyTruncated": false,
+            "error": null,
+            "renderedPromptSha256": "7ba7af7ebd7977e66f0645326d17f97b8861bdfdbb2fde29349dda5cb1c69650",
+            "renderedPromptTokenCount": 87
+          }
+        ],
+        "correct": 0,
+        "accuracyPercent": 0.0,
+        "ci95": {
+          "low": 0,
+          "high": 32.44
+        },
+        "latencySummary": {
+          "medianMs": 1175.789,
+          "p95Ms": 2335.432,
+          "minMs": 950.776,
+          "maxMs": 2335.432,
+          "stddevMs": 420.941
+        },
+        "malformedFinalCount": 8,
+        "numericMismatchCount": 0,
+        "generationErrorCount": 0,
+        "possiblyTruncatedCount": 0,
+        "diagnosticsDefinition": "Correct, malformedFinalCount, numericMismatchCount, and generationErrorCount partition the sample; possiblyTruncatedCount may overlap. Missing markers are format failures even when an ungraded final number happens to be mathematically right."
+      },
+      "memory": {
+        "peakProcessRssBytes": 1532772352,
+        "processRssDefinition": "OS ru_maxrss whole-process high-water mark; not model weights or total unified-memory consumption.",
+        "mlxPeakAllocatedBytes": 2386755172,
+        "mlxActiveAllocatedBytes": 2139290632,
+        "mlxCacheAllocatedBytes": 41559170,
+        "mlxMemoryDefinition": "MLX allocator reported peak/active/cache bytes including Metal buffers in this process; overlaps process accounting and must not be added to RSS or treated as whole-machine use."
+      }
+    },
+    {
+      "profile": {
+        "id": "explicit-format-greedy",
+        "label": "Explicit user output contract / greedy",
+        "systemPrompt": "Solve the grade-school arithmetic problem. Show brief calculations, then put the final numeric answer on a separate last line in the exact form #### NUMBER. Do not add text after that line.",
+        "userInstruction": "Show brief calculations. On the final line, write the four literal characters ####, one space, and only the numeric answer. Do not write a currency symbol, units, a code fence, bold formatting, or any words after the number.",
+        "nativeHardSwitch": true,
+        "temperature": 0,
+        "topP": 0,
+        "topK": 0,
+        "minP": 0
+      },
+      "warmup": {
+        "excluded": true,
+        "responseMs": 446.254,
+        "modelLoadMs": 751.9
+      },
+      "quality": {
+        "name": "Hand-authored development answer check",
+        "sampleCount": 8,
+        "samples": [
+          {
+            "id": "addition",
+            "question": "A shelf has 18 books. Someone adds 27 books. How many books are on the shelf now?",
+            "expectedFinal": "45",
+            "output": "There are initially 18 books on the shelf. Then 27 more books are added.\n\n$$\n18 + 27 = 45\n$$\n\n#### 45",
+            "parsedFinal": "45",
+            "correct": true,
+            "latencyMs": 905.282,
+            "outputTokens": 39,
+            "possiblyTruncated": false,
+            "error": null,
+            "renderedPromptSha256": "8c45717ccf773ecfc7561342844a5bacb06d32e6f10d4507499fdb2d12337f95",
+            "renderedPromptTokenCount": 127
+          },
+          {
+            "id": "purchase",
+            "question": "Three notebooks cost 8 dollars each. A coupon takes 5 dollars off the total. What is the final cost in dollars?",
+            "expectedFinal": "19",
+            "output": "Three notebooks cost $ 3 \\times 8 = 24 $ dollars.  \nA coupon takes $ 5 $ dollars off, so the final cost is $ 24 - 5 = 19 $.\n\n#### NUMBER\n19",
+            "parsedFinal": null,
+            "correct": false,
+            "latencyMs": 1230.394,
+            "outputTokens": 51,
+            "possiblyTruncated": false,
+            "error": null,
+            "renderedPromptSha256": "011090de7ade90c66c4ea3d3f422653bdd50b5b02ebca1b7b7da9eacb3a4b1a5",
+            "renderedPromptTokenCount": 129
+          },
+          {
+            "id": "fraction",
+            "question": "A basket has 28 apples. Three quarters of them are green. How many green apples are there?",
+            "expectedFinal": "21",
+            "output": "28 apples * 3/4 = 21\n\n#### 21",
+            "parsedFinal": "21",
+            "correct": true,
+            "latencyMs": 492.443,
+            "outputTokens": 17,
+            "possiblyTruncated": false,
+            "error": null,
+            "renderedPromptSha256": "cd216d8133d47d5f8de8ae372510f07e43895d1b6e5d9e889394aa9054f99cad",
+            "renderedPromptTokenCount": 125
+          },
+          {
+            "id": "percentage",
+            "question": "A class has 80 students. Fifteen percent cycle to school. How many students cycle?",
+            "expectedFinal": "12",
+            "output": "80 students * 0.15 = 12 students.  \n#### 12",
+            "parsedFinal": "12",
+            "correct": true,
+            "latencyMs": 550.224,
+            "outputTokens": 20,
+            "possiblyTruncated": false,
+            "error": null,
+            "renderedPromptSha256": "e5e1e987f6197f0c8e5243c51cf26504ec7239db06c13fc0bc0ed2077ee8053a",
+            "renderedPromptTokenCount": 123
+          },
+          {
+            "id": "rate",
+            "question": "A train travels at 72 kilometers per hour for one and a half hours. How many kilometers does it travel?",
+            "expectedFinal": "108",
+            "output": "The train travels at 72 km/h for 1.5 hours.  \nDistance = speed × time = 72 × 1.5 = 108.  \n\n#### 108",
+            "parsedFinal": "108",
+            "correct": true,
+            "latencyMs": 975.506,
+            "outputTokens": 43,
+            "possiblyTruncated": false,
+            "error": null,
+            "renderedPromptSha256": "11e8913778a36ecfc934750e6a4d7dc6f96f4f961a253701293af27fb32a5e38",
+            "renderedPromptTokenCount": 127
+          },
+          {
+            "id": "signed-number",
+            "question": "The temperature starts at minus 3 degrees. It rises 11 degrees and then falls 6 degrees. What is the final temperature?",
+            "expectedFinal": "2",
+            "output": "Starting temperature: -3  \nAfter rising 11 degrees: -3 + 11 = 8  \nAfter falling 6 degrees: 8 - 6 = 2  \n\n#### 2",
+            "parsedFinal": "2",
+            "correct": true,
+            "latencyMs": 976.457,
+            "outputTokens": 41,
+            "possiblyTruncated": false,
+            "error": null,
+            "renderedPromptSha256": "b13b2a0a676d279cf063a13780a607161914c5034a6cb72a821d739504641cef",
+            "renderedPromptTokenCount": 131
+          },
+          {
+            "id": "ratio",
+            "question": "Red and blue marbles are in the ratio 2 to 3. There are 30 marbles total. How many marbles are red?",
+            "expectedFinal": "12",
+            "output": "The ratio of red to blue marbles is 2:3, which means for every 2 red marbles, there are 3 blue marbles. The total number of parts in the ratio is $2 + 3 = 5$.\n\nThere are 30 marbles in total, so each part of the ratio represents $\\frac{30}{5} = 6$ marbles.\n\nRed marbles are 2 parts, so $2 \\times 6 = 12$.\n\n#### NUMBER\n12",
+            "parsedFinal": null,
+            "correct": false,
+            "latencyMs": 3562.983,
+            "outputTokens": 109,
+            "possiblyTruncated": false,
+            "error": null,
+            "renderedPromptSha256": "955affd51286736fc5c965fb3f432267626dabe756a9cb2c1c5de8eeddc428bf",
+            "renderedPromptTokenCount": 134
+          },
+          {
+            "id": "multi-step",
+            "question": "Four boxes each contain 6 pens. Seven pens are given away, then 5 more pens are bought. How many pens are there now?",
+            "expectedFinal": "22",
+            "output": "Four boxes each contain 6 pens: $4 \\times 6 = 24$ pens.  \nSeven pens are given away: $24 - 7 = 17$.  \nFive more pens are bought: $17 + 5 = 22$.  \n\n#### 22",
+            "parsedFinal": "22",
+            "correct": true,
+            "latencyMs": 1874.376,
+            "outputTokens": 62,
+            "possiblyTruncated": false,
+            "error": null,
+            "renderedPromptSha256": "ba47285b0fc8991ce9c02b763b9b11e4a8abafc4be846961c431ff8f8592efcc",
+            "renderedPromptTokenCount": 132
+          }
+        ],
+        "correct": 6,
+        "accuracyPercent": 75.0,
+        "ci95": {
+          "low": 40.93,
+          "high": 92.85
+        },
+        "latencySummary": {
+          "medianMs": 975.981,
+          "p95Ms": 3562.983,
+          "minMs": 492.443,
+          "maxMs": 3562.983,
+          "stddevMs": 937.578
+        },
+        "malformedFinalCount": 2,
+        "numericMismatchCount": 0,
+        "generationErrorCount": 0,
+        "possiblyTruncatedCount": 0,
+        "diagnosticsDefinition": "Correct, malformedFinalCount, numericMismatchCount, and generationErrorCount partition the sample; possiblyTruncatedCount may overlap. Missing markers are format failures even when an ungraded final number happens to be mathematically right."
+      },
+      "memory": {
+        "peakProcessRssBytes": 2343288832,
+        "processRssDefinition": "OS ru_maxrss whole-process high-water mark; not model weights or total unified-memory consumption.",
+        "mlxPeakAllocatedBytes": 2443771680,
+        "mlxActiveAllocatedBytes": 2139290632,
+        "mlxCacheAllocatedBytes": 41559350,
+        "mlxMemoryDefinition": "MLX allocator reported peak/active/cache bytes including Metal buffers in this process; overlaps process accounting and must not be added to RSS or treated as whole-machine use."
+      }
+    },
+    {
+      "profile": {
+        "id": "explicit-format-qwen",
+        "label": "Explicit user output contract / Qwen sampling",
+        "systemPrompt": "Solve the grade-school arithmetic problem. Show brief calculations, then put the final numeric answer on a separate last line in the exact form #### NUMBER. Do not add text after that line.",
+        "userInstruction": "Show brief calculations. On the final line, write the four literal characters ####, one space, and only the numeric answer. Do not write a currency symbol, units, a code fence, bold formatting, or any words after the number.",
+        "nativeHardSwitch": true,
+        "temperature": 0.7,
+        "topP": 0.8,
+        "topK": 20,
+        "minP": 0,
+        "samplingSource": "https://huggingface.co/Qwen/Qwen3-4B#best-practices"
+      },
+      "warmup": {
+        "excluded": true,
+        "responseMs": 857.145,
+        "modelLoadMs": 708.1
+      },
+      "quality": {
+        "name": "Hand-authored development answer check",
+        "sampleCount": 8,
+        "samples": [
+          {
+            "id": "addition",
+            "question": "A shelf has 18 books. Someone adds 27 books. How many books are on the shelf now?",
+            "expectedFinal": "45",
+            "output": "There are initially 18 books on the shelf. Then 27 more books are added.\n\n$$\n18 + 27 = 45\n$$\n\n#### NUMBER\n45",
+            "parsedFinal": null,
+            "correct": false,
+            "latencyMs": 944.574,
+            "outputTokens": 40,
+            "possiblyTruncated": false,
+            "error": null,
+            "renderedPromptSha256": "8c45717ccf773ecfc7561342844a5bacb06d32e6f10d4507499fdb2d12337f95",
+            "renderedPromptTokenCount": 127
+          },
+          {
+            "id": "purchase",
+            "question": "Three notebooks cost 8 dollars each. A coupon takes 5 dollars off the total. What is the final cost in dollars?",
+            "expectedFinal": "19",
+            "output": "Three notebooks cost $ 3 \\times 8 = 24 $ dollars.  \nA coupon takes $ 5 $ dollars off, so the final cost is $ 24 - 5 = 19 $.\n\n#### NUMBER\n19",
+            "parsedFinal": null,
+            "correct": false,
+            "latencyMs": 1144.627,
+            "outputTokens": 51,
+            "possiblyTruncated": false,
+            "error": null,
+            "renderedPromptSha256": "011090de7ade90c66c4ea3d3f422653bdd50b5b02ebca1b7b7da9eacb3a4b1a5",
+            "renderedPromptTokenCount": 129
+          },
+          {
+            "id": "fraction",
+            "question": "A basket has 28 apples. Three quarters of them are green. How many green apples are there?",
+            "expectedFinal": "21",
+            "output": "28 apples * 3/4 = 21\n\n#### 21",
+            "parsedFinal": "21",
+            "correct": true,
+            "latencyMs": 516.599,
+            "outputTokens": 17,
+            "possiblyTruncated": false,
+            "error": null,
+            "renderedPromptSha256": "cd216d8133d47d5f8de8ae372510f07e43895d1b6e5d9e889394aa9054f99cad",
+            "renderedPromptTokenCount": 125
+          },
+          {
+            "id": "percentage",
+            "question": "A class has 80 students. Fifteen percent cycle to school. How many students cycle?",
+            "expectedFinal": "12",
+            "output": "80 students * 0.15 = 12 students.  \n#### 12",
+            "parsedFinal": "12",
+            "correct": true,
+            "latencyMs": 559.856,
+            "outputTokens": 20,
+            "possiblyTruncated": false,
+            "error": null,
+            "renderedPromptSha256": "e5e1e987f6197f0c8e5243c51cf26504ec7239db06c13fc0bc0ed2077ee8053a",
+            "renderedPromptTokenCount": 123
+          },
+          {
+            "id": "rate",
+            "question": "A train travels at 72 kilometers per hour for one and a half hours. How many kilometers does it travel?",
+            "expectedFinal": "108",
+            "output": "The train travels at 72 km/h for 1.5 hours.  \nDistance = speed × time = 72 × 1.5 = 108.  \n\n#### 108",
+            "parsedFinal": "108",
+            "correct": true,
+            "latencyMs": 1010.226,
+            "outputTokens": 43,
+            "possiblyTruncated": false,
+            "error": null,
+            "renderedPromptSha256": "11e8913778a36ecfc934750e6a4d7dc6f96f4f961a253701293af27fb32a5e38",
+            "renderedPromptTokenCount": 127
+          },
+          {
+            "id": "signed-number",
+            "question": "The temperature starts at minus 3 degrees. It rises 11 degrees and then falls 6 degrees. What is the final temperature?",
+            "expectedFinal": "2",
+            "output": "Starting temperature: -3  \nAfter rising 11 degrees: -3 + 11 = 8  \nAfter falling 6 degrees: 8 - 6 = 2  \n\n#### 2",
+            "parsedFinal": "2",
+            "correct": true,
+            "latencyMs": 1011.437,
+            "outputTokens": 41,
+            "possiblyTruncated": false,
+            "error": null,
+            "renderedPromptSha256": "b13b2a0a676d279cf063a13780a607161914c5034a6cb72a821d739504641cef",
+            "renderedPromptTokenCount": 131
+          },
+          {
+            "id": "ratio",
+            "question": "Red and blue marbles are in the ratio 2 to 3. There are 30 marbles total. How many marbles are red?",
+            "expectedFinal": "12",
+            "output": "The ratio of red to blue marbles is 2:3, which means for every 2 red marbles, there are 3 blue marbles. The total number of parts in the ratio is $2 + 3 = 5$.\n\nThere are 30 marbles total, so each part of the ratio represents $\\frac{30}{5} = 6$ marbles.\n\nRed marbles are 2 parts, so $2 \\times 6 = 12$.\n\n#### NUMBER\n12",
+            "parsedFinal": null,
+            "correct": false,
+            "latencyMs": 2314.237,
+            "outputTokens": 108,
+            "possiblyTruncated": false,
+            "error": null,
+            "renderedPromptSha256": "955affd51286736fc5c965fb3f432267626dabe756a9cb2c1c5de8eeddc428bf",
+            "renderedPromptTokenCount": 134
+          },
+          {
+            "id": "multi-step",
+            "question": "Four boxes each contain 6 pens. Seven pens are given away, then 5 more pens are bought. How many pens are there now?",
+            "expectedFinal": "22",
+            "output": "Four boxes each contain 6 pens: $4 \\times 6 = 24$ pens.  \nSeven pens are given away: $24 - 7 = 17$.  \nFive more pens are bought: $17 + 5 = 22$.  \n\n#### NUMBER  \n22",
+            "parsedFinal": null,
+            "correct": false,
+            "latencyMs": 1433.775,
+            "outputTokens": 63,
+            "possiblyTruncated": false,
+            "error": null,
+            "renderedPromptSha256": "ba47285b0fc8991ce9c02b763b9b11e4a8abafc4be846961c431ff8f8592efcc",
+            "renderedPromptTokenCount": 132
+          }
+        ],
+        "correct": 4,
+        "accuracyPercent": 50.0,
+        "ci95": {
+          "low": 21.52,
+          "high": 78.48
+        },
+        "latencySummary": {
+          "medianMs": 1010.832,
+          "p95Ms": 2314.237,
+          "minMs": 516.599,
+          "maxMs": 2314.237,
+          "stddevMs": 531.231
+        },
+        "malformedFinalCount": 4,
+        "numericMismatchCount": 0,
+        "generationErrorCount": 0,
+        "possiblyTruncatedCount": 0,
+        "diagnosticsDefinition": "Correct, malformedFinalCount, numericMismatchCount, and generationErrorCount partition the sample; possiblyTruncatedCount may overlap. Missing markers are format failures even when an ungraded final number happens to be mathematically right."
+      },
+      "memory": {
+        "peakProcessRssBytes": 2343288832,
+        "processRssDefinition": "OS ru_maxrss whole-process high-water mark; not model weights or total unified-memory consumption.",
+        "mlxPeakAllocatedBytes": 2443771680,
+        "mlxActiveAllocatedBytes": 2139290668,
+        "mlxCacheAllocatedBytes": 50276246,
+        "mlxMemoryDefinition": "MLX allocator reported peak/active/cache bytes including Metal buffers in this process; overlaps process accounting and must not be added to RSS or treated as whole-machine use."
+      }
+    },
+    {
+      "profile": {
+        "id": "literal-final-greedy",
+        "label": "Literal answer line / greedy",
+        "systemPrompt": "Solve the grade-school arithmetic problem accurately. Follow the exact output format requested by the user.",
+        "userInstruction": "Return exactly one plain-text line. Start that line with four literal hash characters and one space, then write only the final numeric answer. Do not show calculations, headings, placeholder words, units, currency symbols, code fences, or explanations.",
+        "nativeHardSwitch": true,
+        "temperature": 0,
+        "topP": 0,
+        "topK": 0,
+        "minP": 0
+      },
+      "capturedAt": "2026-10-02T15:51:42Z",
+      "warmup": {
+        "excluded": true,
+        "responseMs": 636.873,
+        "modelLoadMs": 1463.4
+      },
+      "quality": {
+        "name": "Hand-authored development answer check",
+        "sampleCount": 8,
+        "samples": [
+          {
+            "id": "addition",
+            "question": "A shelf has 18 books. Someone adds 27 books. How many books are on the shelf now?",
+            "expectedFinal": "45",
+            "output": "# 45",
+            "parsedFinal": null,
+            "correct": false,
+            "latencyMs": 291.028,
+            "outputTokens": 4,
+            "possiblyTruncated": false,
+            "error": null,
+            "renderedPromptSha256": "cb859f122f6c9571e0c44fb17af08cb18c8a026f3bc94b974e41d3770a07511c",
+            "renderedPromptTokenCount": 108
+          },
+          {
+            "id": "purchase",
+            "question": "Three notebooks cost 8 dollars each. A coupon takes 5 dollars off the total. What is the final cost in dollars?",
+            "expectedFinal": "19",
+            "output": "#42",
+            "parsedFinal": null,
+            "correct": false,
+            "latencyMs": 258.264,
+            "outputTokens": 3,
+            "possiblyTruncated": false,
+            "error": null,
+            "renderedPromptSha256": "d07be7bfbb042d01305755001ccd52f1b89aad48c199ec636b009232d9e6cb9a",
+            "renderedPromptTokenCount": 110
+          },
+          {
+            "id": "fraction",
+            "question": "A basket has 28 apples. Three quarters of them are green. How many green apples are there?",
+            "expectedFinal": "21",
+            "output": "# 21",
+            "parsedFinal": null,
+            "correct": false,
+            "latencyMs": 274.528,
+            "outputTokens": 4,
+            "possiblyTruncated": false,
+            "error": null,
+            "renderedPromptSha256": "d6553bcdd1c319a927d858a99d335be6aba053fc12b8cb86f268dac61a115e31",
+            "renderedPromptTokenCount": 106
+          },
+          {
+            "id": "percentage",
+            "question": "A class has 80 students. Fifteen percent cycle to school. How many students cycle?",
+            "expectedFinal": "12",
+            "output": "# 12",
+            "parsedFinal": null,
+            "correct": false,
+            "latencyMs": 275.456,
+            "outputTokens": 4,
+            "possiblyTruncated": false,
+            "error": null,
+            "renderedPromptSha256": "b3735297e33ec9ac571271d8a69cd13abc57090d0fbfaee9380506a4cc58d5f5",
+            "renderedPromptTokenCount": 104
+          },
+          {
+            "id": "rate",
+            "question": "A train travels at 72 kilometers per hour for one and a half hours. How many kilometers does it travel?",
+            "expectedFinal": "108",
+            "output": "# 162",
+            "parsedFinal": null,
+            "correct": false,
+            "latencyMs": 298.61,
+            "outputTokens": 5,
+            "possiblyTruncated": false,
+            "error": null,
+            "renderedPromptSha256": "fb0c800d9282e5d7da995ecd168c2334709221ac95547cee66d1e355a089221e",
+            "renderedPromptTokenCount": 108
+          },
+          {
+            "id": "signed-number",
+            "question": "The temperature starts at minus 3 degrees. It rises 11 degrees and then falls 6 degrees. What is the final temperature?",
+            "expectedFinal": "2",
+            "output": "#-16",
+            "parsedFinal": null,
+            "correct": false,
+            "latencyMs": 278.351,
+            "outputTokens": 4,
+            "possiblyTruncated": false,
+            "error": null,
+            "renderedPromptSha256": "dfc81acad92f3904d1ea34095acbd329d04616cfeab440c406b86a094216f2e7",
+            "renderedPromptTokenCount": 112
+          },
+          {
+            "id": "ratio",
+            "question": "Red and blue marbles are in the ratio 2 to 3. There are 30 marbles total. How many marbles are red?",
+            "expectedFinal": "12",
+            "output": "# 20",
+            "parsedFinal": null,
+            "correct": false,
+            "latencyMs": 274.724,
+            "outputTokens": 4,
+            "possiblyTruncated": false,
+            "error": null,
+            "renderedPromptSha256": "32e31418048e776cde1c5262d09fa649b4ba0c38190a69b4fe2cc8432b81e899",
+            "renderedPromptTokenCount": 115
+          },
+          {
+            "id": "multi-step",
+            "question": "Four boxes each contain 6 pens. Seven pens are given away, then 5 more pens are bought. How many pens are there now?",
+            "expectedFinal": "22",
+            "output": "#42",
+            "parsedFinal": null,
+            "correct": false,
+            "latencyMs": 252.694,
+            "outputTokens": 3,
+            "possiblyTruncated": false,
+            "error": null,
+            "renderedPromptSha256": "e4a8553ddfcb0d91d8a965939788f1ba54d2800d0e7246b5245e33c94eda3490",
+            "renderedPromptTokenCount": 113
+          }
+        ],
+        "correct": 0,
+        "accuracyPercent": 0.0,
+        "ci95": {
+          "low": 0,
+          "high": 32.44
+        },
+        "latencySummary": {
+          "medianMs": 275.09,
+          "p95Ms": 298.61,
+          "minMs": 252.694,
+          "maxMs": 298.61,
+          "stddevMs": 14.151
+        },
+        "malformedFinalCount": 8,
+        "numericMismatchCount": 0,
+        "generationErrorCount": 0,
+        "possiblyTruncatedCount": 0,
+        "diagnosticsDefinition": "Correct, malformedFinalCount, numericMismatchCount, and generationErrorCount partition the sample; possiblyTruncatedCount may overlap. Missing markers are format failures even when an ungraded final number happens to be mathematically right."
+      },
+      "memory": {
+        "peakProcessRssBytes": 1145110528,
+        "processRssDefinition": "OS ru_maxrss whole-process high-water mark; not model weights or total unified-memory consumption.",
+        "mlxPeakAllocatedBytes": 2417524440,
+        "mlxActiveAllocatedBytes": 2139290632,
+        "mlxCacheAllocatedBytes": 41559274,
+        "mlxMemoryDefinition": "MLX allocator reported peak/active/cache bytes including Metal buffers in this process; overlaps process accounting and must not be added to RSS or treated as whole-machine use."
+      },
+      "completedAt": "2026-10-02T15:51:45Z"
+    }
+  ],
+  "protocol": {
+    "seed": 1729,
+    "maxTokens": 512,
+    "thinkingEnabled": false,
+    "grading": "Unchanged strict benchmark_public.numeric_final; exact Decimal equality after final #### marker.",
+    "intervention": "Prompt placement, native hard nonthinking switch, and inference sampling only; no weight fine-tuning, no answer substitution, no grader rescue.",
+    "selectionPolicy": "Choose using development correct count first, then strict-format validity, then prefer deterministic simpler settings on ties. Root confirms before freezing.",
+    "independence": "No GSM8K test questions are used in development or profile selection.",
+    "finalCandidatePolicy": "One final literal-answer-line candidate authorized before profile freeze; choose by development correct count, retaining explicit-format-greedy with visible working on ties; no further candidates."
+  },
+  "completedAt": "2026-10-02T15:51:45Z"
+}

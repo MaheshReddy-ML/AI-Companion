@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "frozenAt": "2026-10-02T15:53:10Z",
+  "profile": {
+    "id": "explicit-format-greedy",
+    "label": "Explicit user output contract / greedy",
+    "systemPrompt": "Solve the grade-school arithmetic problem. Show brief calculations, then put the final numeric answer on a separate last line in the exact form #### NUMBER. Do not add text after that line.",
+    "userInstruction": "Show brief calculations. On the final line, write the four literal characters ####, one space, and only the numeric answer. Do not write a currency symbol, units, a code fence, bold formatting, or any words after the number.",
+    "nativeHardSwitch": true,
+    "temperature": 0,
+    "topP": 0,
+    "topK": 0,
+    "minP": 0
+  },
+  "selectionDataset": "Eight independent hand-authored arithmetic development probes",
+  "developmentEvidenceSha256": "fd4d11b79ef7db3b978c3f8c37e3d7bb7846dfcdf2dc80c57874a69803adadad",
+  "developmentCorrect": 6,
+  "developmentFormatFailures": 2,
+  "intervention": "Application inference/prompt optimization; original pretrained quantized model weights unchanged.",
+  "evaluationAccess": "Original 32-question pilot is a known regression set; the new disjoint holdout is prepared only after this freeze and was not used for profile selection.",
+  "grading": "Original strict #### numeric parser unchanged.",
+  "immutableEvidenceSha256": {
+    "scripts/fixtures/gsm8k-32.json": "de576210ebe49943ee628a52f0321e1faf7e20d9fb925193ff8e6dfa5a1506c1",
+    "app/static/data/benchmarks/model-qwen3-4b.json": "50ef467e3d0286cd66ffaeb67fc0ec9601fd8fe796feb1e223fe5d81fb5b51d0",
+    "app/static/data/benchmarks/model-qwen3-1-7b.json": "2b77769a44ddd4cacac1ce182260f115a60b1e44d62242ec66f3e5a4c36feb53"
+  }
+}

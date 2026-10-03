@@ -78,4 +78,6 @@ coverage/
 /scripts/mission-qa-fixture.py
 /scripts/benchmark_*.py
 !/scripts/benchmark_public.py
+!/scripts/benchmark_improvements.py
 /scripts/evaluate_conversation.py
+/app/static/data/benchmarks/improvement-development-attempt1.json

@@ -289,3 +289,20 @@ def test_page_embeds_the_curated_snapshot_without_runtime_measurement(client):
     # Jinja tojson preserves JSON entities; raw text needs no HTML entity parsing.
     assert json.loads(embedded.group(1)) == benchmark_snapshot()
     assert "https://github.com/openai/grade-school-math" in unescape(html)
+
+
+def test_primary_answer_check_defaults_to_latest_validation_with_correct_raw_score(client):
+    from app.benchmark_data import benchmark_snapshot
+
+    snapshot = benchmark_snapshot()
+    html = client.get("/benchmarks").text
+    quality = html[html.index('id="panel-quality"'):html.index('id="panel-latency"')]
+    selector = re.search(r'<select\b[^>]*data-quality-dataset[^>]*>(.*?)</select>', quality, re.S)
+    assert selector, "The primary chart needs an explicit evidence-set selector."
+    assert re.search(r'<option\b(?=[^>]*value="validation")(?=[^>]*\bselected)[^>]*>', selector.group(1))
+    validation = quality[quality.index('data-quality-view="validation"'):quality.index('data-quality-view="regression"')]
+    revised = next(row for row in snapshot["answerChecks"][0]["rows"] if row["role"] == "current")
+    assert f'{revised["quality"]["accuracyPercent"]}%' in validation
+    assert f'{revised["quality"]["correct"]}/{revised["quality"]["sampleCount"]}' in validation
+    assert 'data-quality-view="archive"' in quality
+    assert re.findall(r'data-quality-view="([^"]+)"', quality) == ["validation", "regression", "archive"]

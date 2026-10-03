@@ -11,6 +11,7 @@ from __future__ import annotations
 import threading
 import re
 import time
+import math
 from typing import Any, Callable
 
 
@@ -70,9 +71,19 @@ class LocalMLXChatProvider:
         temperature: float,
         enable_thinking: bool = True,
         tools: list[dict[str, Any]] | None = None,
+        top_p: float | None = None,
+        top_k: int | None = None,
+        min_p: float = 0.0,
+        response_format_instruction: str | None = None,
+        legacy_thinking_directive: bool = False,
     ) -> str:
+        sampler_kwargs = self._sampler_kwargs(temperature, enable_thinking, top_p, top_k, min_p)
         model, tokenizer, generate, make_sampler = self._runtime_for(model_id)
-        rendered = self._render_prompt(tokenizer, messages, enable_thinking, tools)
+        rendered = self._render_prompt(
+            tokenizer, messages, enable_thinking, tools,
+            response_format_instruction=response_format_instruction,
+            legacy_thinking_directive=legacy_thinking_directive,
+        )
 
         try:
             with self._generate_lock:
@@ -82,7 +93,7 @@ class LocalMLXChatProvider:
                     tokenizer,
                     prompt=rendered,
                     max_tokens=max_tokens,
-                    sampler=make_sampler(temp=temperature),
+                    sampler=make_sampler(**sampler_kwargs),
                     verbose=False,
                 )
         except Exception as exc:
@@ -97,38 +108,89 @@ class LocalMLXChatProvider:
             self._generation_count += 1
         return text
 
-    def _render_prompt(self, tokenizer, messages, enable_thinking, tools=None):
-        # The cached Qwen3 1.7B MLX tokenizer predates its
-        # ``enable_thinking`` chat-template flag.  Qwen's native directive
-        # still works for that tokenizer. Any trace is stripped before a reply
-        # can leave this provider.
-        rendered_messages = [dict(item) for item in messages]
-        if rendered_messages and rendered_messages[-1].get("role") == "user":
-            directive = "/think" if enable_thinking else "/no_think"
-            rendered_messages[-1]["content"] = f"{rendered_messages[-1].get('content', '').rstrip()}\n{directive}"
+    @staticmethod
+    def _sampler_kwargs(temperature, enable_thinking, top_p, top_k, min_p):
+        """Use Qwen's bounded sampling defaults; preserve explicit greedy runs.
+
+        The official model card recommends top_p=.8 (non-thinking) or .95
+        (thinking), top_k=20, and min_p=0. Callers keep control of temperature
+        and may explicitly disable either filter with zero. No seed or output
+        rewriting is imposed here.
+        """
+        try:
+            temp = float(temperature)
+        except (TypeError, ValueError) as exc:
+            raise ValueError("temperature must be a finite non-negative number.") from exc
+        if not math.isfinite(temp) or temp < 0:
+            raise ValueError("temperature must be a finite non-negative number.")
+        resolved_top_p = (0.0 if temp == 0 else .95 if enable_thinking else .8) if top_p is None else top_p
+        resolved_top_k = (0 if temp == 0 else 20) if top_k is None else top_k
+        for name, value in (("top_p", resolved_top_p), ("min_p", min_p)):
+            if not isinstance(value, (int, float)) or isinstance(value, bool) or not math.isfinite(value) or not 0 <= value <= 1:
+                raise ValueError(f"{name} must be a finite number between 0 and 1.")
+        if not isinstance(resolved_top_k, int) or isinstance(resolved_top_k, bool) or resolved_top_k < 0:
+            raise ValueError("top_k must be a non-negative integer.")
+        return {"temp": temp, "top_p": resolved_top_p, "top_k": resolved_top_k, "min_p": min_p}
+
+    def _render_prompt(
+        self, tokenizer, messages, enable_thinking, tools=None, *,
+        response_format_instruction=None, legacy_thinking_directive=False,
+    ):
+        # Current Qwen3 templates provide a hard thinking switch. Keep the soft
+        # directive only for older templates (including the cached 1.7B) or an
+        # explicitly requested historical benchmark replay.
+        template = getattr(tokenizer, "chat_template", None)
+        native_switch = isinstance(template, str) and "enable_thinking" in template
+
+        def prompt_messages(soft_directive):
+            copied = [dict(item) for item in messages]
+            if response_format_instruction is not None:
+                if not isinstance(response_format_instruction, str) or not response_format_instruction.strip():
+                    raise ValueError("response_format_instruction must be a non-empty string.")
+                user = next((item for item in reversed(copied) if item.get("role") == "user"), None)
+                if user is None or not isinstance(user.get("content"), str):
+                    raise ValueError("A response format instruction requires a text user message.")
+                user["content"] = f"{user['content'].rstrip()}\n\n{response_format_instruction.strip()}"
+            if soft_directive and copied and copied[-1].get("role") == "user":
+                content = copied[-1].get("content", "")
+                if not isinstance(content, str):
+                    raise ValueError("The local Qwen chat prompt requires text content.")
+                directive = "/think" if enable_thinking else "/no_think"
+                copied[-1]["content"] = f"{content.rstrip()}\n{directive}"
+            return copied
+
+        rendered_messages = prompt_messages(legacy_thinking_directive or not native_switch)
         try:
             template_kwargs: dict[str, Any] = {"add_generation_prompt": True, "enable_thinking": enable_thinking}
             if tools:
                 template_kwargs["tools"] = tools
-            rendered = tokenizer.apply_chat_template(rendered_messages, **template_kwargs)
-        except TypeError:
-            fallback_kwargs: dict[str, Any] = {"add_generation_prompt": True}
-            if tools:
-                fallback_kwargs["tools"] = tools
-            rendered = tokenizer.apply_chat_template(rendered_messages, **fallback_kwargs)
+            try:
+                return tokenizer.apply_chat_template(rendered_messages, **template_kwargs)
+            except TypeError:
+                fallback_kwargs: dict[str, Any] = {"add_generation_prompt": True}
+                if tools:
+                    fallback_kwargs["tools"] = tools
+                return tokenizer.apply_chat_template(prompt_messages(True), **fallback_kwargs)
         except Exception as exc:
             raise RuntimeError(f"Could not format the local Qwen chat prompt: {exc}") from exc
 
-        return rendered
-
-    def stream(self, *, model_id, messages, max_tokens, temperature, enable_thinking=True, tools=None):
+    def stream(
+        self, *, model_id, messages, max_tokens, temperature, enable_thinking=True, tools=None,
+        top_p=None, top_k=None, min_p=0.0, response_format_instruction=None,
+        legacy_thinking_directive=False,
+    ):
+        sampler_kwargs = self._sampler_kwargs(temperature, enable_thinking, top_p, top_k, min_p)
         from mlx_lm import stream_generate
         model, tokenizer, _, make_sampler = self._runtime_for(model_id)
-        rendered = self._render_prompt(tokenizer, messages, enable_thinking, tools)
+        rendered = self._render_prompt(
+            tokenizer, messages, enable_thinking, tools,
+            response_format_instruction=response_format_instruction,
+            legacy_thinking_directive=legacy_thinking_directive,
+        )
         with self._generate_lock:
             started = time.perf_counter()
             count = 0
-            iterator = stream_generate(model, tokenizer, prompt=rendered, max_tokens=max_tokens, sampler=make_sampler(temp=temperature))
+            iterator = stream_generate(model, tokenizer, prompt=rendered, max_tokens=max_tokens, sampler=make_sampler(**sampler_kwargs))
             try:
                 for response in iterator:
                     count += 1

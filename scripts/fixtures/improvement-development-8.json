@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "name": "Independent arithmetic development probes",
+  "createdAt": "2026-10-02T15:45:18Z",
+  "sampleCount": 8,
+  "source": "Eight hand-authored public arithmetic probes, independent of all GSM8K rows.",
+  "purpose": "Profile selection only; not a representative quality benchmark or an evaluation holdout.",
+  "samples": [
+    {
+      "id": "addition",
+      "question": "A shelf has 18 books. Someone adds 27 books. How many books are on the shelf now?",
+      "expectedFinal": "45"
+    },
+    {
+      "id": "purchase",
+      "question": "Three notebooks cost 8 dollars each. A coupon takes 5 dollars off the total. What is the final cost in dollars?",
+      "expectedFinal": "19"
+    },
+    {
+      "id": "fraction",
+      "question": "A basket has 28 apples. Three quarters of them are green. How many green apples are there?",
+      "expectedFinal": "21"
+    },
+    {
+      "id": "percentage",
+      "question": "A class has 80 students. Fifteen percent cycle to school. How many students cycle?",
+      "expectedFinal": "12"
+    },
+    {
+      "id": "rate",
+      "question": "A train travels at 72 kilometers per hour for one and a half hours. How many kilometers does it travel?",
+      "expectedFinal": "108"
+    },
+    {
+      "id": "signed-number",
+      "question": "The temperature starts at minus 3 degrees. It rises 11 degrees and then falls 6 degrees. What is the final temperature?",
+      "expectedFinal": "2"
+    },
+    {
+      "id": "ratio",
+      "question": "Red and blue marbles are in the ratio 2 to 3. There are 30 marbles total. How many marbles are red?",
+      "expectedFinal": "12"
+    },
+    {
+      "id": "multi-step",
+      "question": "Four boxes each contain 6 pens. Seven pens are given away, then 5 more pens are bought. How many pens are there now?",
+      "expectedFinal": "22"
+    }
+  ]
+}

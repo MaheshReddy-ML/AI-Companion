@@ -294,7 +294,8 @@ def benchmark(model_id: str, output: Path) -> int:
     checkpoint()
     print(f"{label}: loading pinned cached revision and warming once", flush=True)
     warmup_started = time.perf_counter()
-    provider.generate(model_id=str(snapshot), messages=[{"role": "system", "content": LATENCY_SYSTEM}, {"role": "user", "content": "Hello. Please reply with a short greeting."}], max_tokens=LATENCY_MAX_TOKENS, temperature=0, enable_thinking=False)
+    # Preserve the archived prompt policy when replaying this original protocol.
+    provider.generate(model_id=str(snapshot), messages=[{"role": "system", "content": LATENCY_SYSTEM}, {"role": "user", "content": "Hello. Please reply with a short greeting."}], max_tokens=LATENCY_MAX_TOKENS, temperature=0, enable_thinking=False, legacy_thinking_directive=True)
     warmup_ms = (time.perf_counter() - warmup_started) * 1000
     report["warmup"] = {"excludedFromLatencySamples": True, "count": 1, "totalResponseMs": round(warmup_ms, 3), "modelLoadMs": provider.runtime_stats()["lastModelLoadMs"], "modelLoadDefinition": "Provider load() wall-clock duration from already-cached pinned weights; includes model initialization and weight loading, excludes initial Python runtime imports and download."}
     tokenizer = provider._runtime[1]
@@ -302,7 +303,7 @@ def benchmark(model_id: str, output: Path) -> int:
     def generate_row(system_prompt: str, question: str, cap: int) -> dict:
         started = time.perf_counter()
         try:
-            response = provider.generate(model_id=str(snapshot), messages=[{"role": "system", "content": system_prompt}, {"role": "user", "content": question}], max_tokens=cap, temperature=0, enable_thinking=False)
+            response = provider.generate(model_id=str(snapshot), messages=[{"role": "system", "content": system_prompt}, {"role": "user", "content": question}], max_tokens=cap, temperature=0, enable_thinking=False, legacy_thinking_directive=True)
             elapsed = (time.perf_counter() - started) * 1000
             tokens = len(tokenizer.encode(response, add_special_tokens=False))
             return {"output": response, "latencyMs": round(elapsed, 3), "outputTokens": tokens, "outputWords": len(response.split()), "visibleWordsPerSecond": round(len(response.split()) / max(elapsed / 1000, 0.001), 3), "possiblyTruncated": tokens >= cap, "error": None}
