@@ -3,9 +3,9 @@
 
   <br />
 
-  <a href="#quick-start"><img src="https://img.shields.io/badge/Launch_in-5_minutes-70E3CB?style=for-the-badge&labelColor=101A34" alt="Launch in 5 minutes" /></a>
+  <a href="#quick-start"><img src="https://img.shields.io/badge/Local_setup-70E3CB?style=for-the-badge&labelColor=101A34" alt="Local setup" /></a>
   <a href="#verification"><img src="https://img.shields.io/badge/Tests-Pytest-9CAEFF?style=for-the-badge&labelColor=101A34" alt="Pytest tests" /></a>
-  <a href="docs/PRODUCTION_DEPLOYMENT.md"><img src="https://img.shields.io/badge/Deployment-Ready-F2CC78?style=for-the-badge&labelColor=101A34" alt="Deployment guide" /></a>
+  <a href="docs/PRODUCTION_DEPLOYMENT.md"><img src="https://img.shields.io/badge/Deployment_guide-F2CC78?style=for-the-badge&labelColor=101A34" alt="Deployment guide" /></a>
 
   <br /><br />
 
@@ -18,7 +18,7 @@
 
   <h1>Emora</h1>
 
-  <p><strong>A private AI companion that remembers what matters, responds with emotional context, and feels present through voice and avatar motion.</strong></p>
+  <p><strong>An AI companion reference app with local chat inference, conversation memory, streaming voice and a VRM avatar.</strong></p>
 
   <p>
     <a href="#why-emora">Why Emora</a> ·
@@ -206,6 +206,13 @@ completed reply as one streaming chunk; the existing MLX behavior is unchanged.
 
 ## Quick start
 
+Use Python 3.12 or newer and MongoDB. Choose the dependency file in the [hardware table](#running-emora-locally); the setup below uses Apple Silicon. Start with synthetic chat data if you are evaluating the application.
+
+```sh
+git clone https://github.com/MaheshReddy-ML/AI-Companion.git
+cd AI-Companion
+```
+
 ### 1. Create and activate an environment
 
 ```bash
@@ -258,7 +265,7 @@ docker run --name emora-mongo -p 27017:27017 -d mongo:7
 python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-Open **[http://127.0.0.1:8000](http://127.0.0.1:8000)** and create an account.
+Open **[http://127.0.0.1:8000](http://127.0.0.1:8000)** and create an account. Verify that the HTTP server responds with `curl -fsS http://127.0.0.1:8000/health`. Use `/health/ready` to inspect the selected backend before making a model request.
 
 ### Optional: warm the local voice model (Apple Silicon)
 
@@ -432,6 +439,8 @@ For deployment, follow the complete [production guide](docs/PRODUCTION_DEPLOYMEN
 ## Contributing
 
 The best contribution is one that protects the companion experience: keep changes modular, avoid sending secrets or user data to logs, preserve user ownership checks, and add/extend tests with every behavioral change.
+
+[Social preview](app/static/images/readme/social-preview.png)
 
 ## Licensing
 
